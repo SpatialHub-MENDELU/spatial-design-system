@@ -40,11 +40,18 @@ AFRAME.registerComponent("menu", {
 
         this.el.classList.add("clickable")
 
-        this.el.addEventListener("show", () => this.show())
-        this.el.addEventListener("hide", () => this.hide())
-        this.el.addEventListener("set-origin", (e) => this.setOrigin(e.detail))
-        this.el.addEventListener("reset-selection", () => this.resetSelection())
-        this.el.addEventListener("reset-original-scale", () => this.resetOriginalScale())
+        // Incoming control events. Programmatic selection uses `select-item` /
+        // `deselect-item` because the menu itself emits `select` / `deselect`.
+        this.controlListeners = {
+            "show": () => this.show(),
+            "hide": () => this.hide(),
+            "set-origin": (e) => this.setOrigin(e.detail),
+            "reset-selection": () => this.resetSelection(),
+            "reset-original-scale": () => this.resetOriginalScale(),
+            "select-item": (e) => this.selectItem(e.detail),
+            "deselect-item": (e) => this.deselectItem(e.detail),
+        }
+        Object.entries(this.controlListeners).forEach(([name, listener]) => this.el.addEventListener(name, listener))
 
         this.prepareItems()
     },
@@ -79,6 +86,9 @@ AFRAME.registerComponent("menu", {
                 parsedItems.push({icon: "", title: "substitute element"})
         }
 
+        // setItems() reorders the items for the layout; keep the order in which
+        // they were given, so that `select-item` indexes match the `items` prop.
+        this.sourceItems = parsedItems.slice()
         this.setItems(parsedItems)
     },
 
@@ -377,6 +387,28 @@ AFRAME.registerComponent("menu", {
         }, this.flashDuration));
     },
 
+    // Items with `selectable: false` behave like in the basic mode (they only
+    // flash and never stay selected), e.g. action items in a `single` menu.
+    _isSelectable(index) {
+        return this.data.selectionmode !== 'basic' && this.items[index]?.selectable !== false;
+    },
+
+    // Marks the item as selected or unselected and emits `select` / `deselect`.
+    // In single mode, selecting an item unselects the others first.
+    _setSelected(index, selected) {
+        if (!!this.selected[index] === selected) return;
+
+        if (selected && this.data.selectionmode === 'single') {
+            this.selected.forEach((isSelected, i) => {
+                if (isSelected && i !== index) this._setSelected(i, false);
+            });
+        }
+
+        this.selected[index] = selected;
+        this._applyItemState(index, selected);
+        this._emitSelectionEvent(selected ? 'select' : 'deselect', index);
+    },
+
     onItemClick(index) {
         if (!this.data.clickable) {
             // No visual feedback, but the click is still reported.
@@ -384,39 +416,61 @@ AFRAME.registerComponent("menu", {
             return;
         }
 
-        switch (this.data.selectionmode) {
-            case 'basic':
-                this._flashItem(index);
-                this._emitSelectionEvent('select', index);
-                break;
-
-            case 'single':
-                if (this.selected[index]) {
-                    this.selected[index] = false;
-                    this._applyItemState(index, false);
-                    this._emitSelectionEvent('deselect', index);
-                } else {
-                    // Unselect the previously selected item first
-                    this.selected.forEach((isSelected, i) => {
-                        if (isSelected && i !== index) {
-                            this.selected[i] = false;
-                            this._applyItemState(i, false);
-                            this._emitSelectionEvent('deselect', i);
-                        }
-                    });
-                    this.selected[index] = true;
-                    this._applyItemState(index, true);
-                    this._emitSelectionEvent('select', index);
-                }
-                break;
-
-            case 'multiple':
-            default:
-                this.selected[index] = !this.selected[index];
-                this._applyItemState(index, this.selected[index]);
-                this._emitSelectionEvent(this.selected[index] ? 'select' : 'deselect', index);
-                break;
+        if (!this._isSelectable(index)) {
+            this._flashItem(index);
+            this._emitSelectionEvent('select', index);
+            return;
         }
+
+        this._setSelected(index, !this.selected[index]);
+    },
+
+    // Finds the internal index of an item given by `{ index }` (position in the
+    // `items` prop), `{ title }` or `{ item }` (an item object from an event).
+    _resolveItemIndex(ref) {
+        if (ref === null || ref === undefined) return -1;
+        if (typeof ref === "number") ref = { index: ref };
+
+        let item;
+        if (ref.item) {
+            item = ref.item;
+        } else if (ref.index !== undefined) {
+            item = this.sourceItems[ref.index];
+        } else if (ref.title !== undefined) {
+            item = this.sourceItems.find(i => i.title === ref.title);
+        }
+        return item ? this.items.indexOf(item) : -1;
+    },
+
+    /**
+     * Selects an item programmatically (also via the `select-item` event).
+     * `ref` is `{ index }`, `{ title }`, `{ item }` or a number (index).
+     * Emits `select` / `deselect` events as if the item was clicked, except
+     * that selecting an already selected item does nothing. Items that cannot
+     * stay selected (basic mode, `selectable: false`) are only flashed.
+     */
+    selectItem(ref) {
+        const index = this._resolveItemIndex(ref);
+        if (index === -1) {
+            console.warn("[menu] select-item: item not found", ref);
+            return;
+        }
+        if (!this._isSelectable(index)) {
+            this._flashItem(index);
+            this._emitSelectionEvent('select', index);
+            return;
+        }
+        this._setSelected(index, true);
+    },
+
+    /** Unselects an item programmatically (also via `deselect-item`), see selectItem(). */
+    deselectItem(ref) {
+        const index = this._resolveItemIndex(ref);
+        if (index === -1) {
+            console.warn("[menu] deselect-item: item not found", ref);
+            return;
+        }
+        this._setSelected(index, false);
     },
 
     setItems(parsedItems) {
@@ -600,6 +654,7 @@ AFRAME.registerComponent("menu", {
     },
 
     remove() {
+        Object.entries(this.controlListeners).forEach(([name, listener]) => this.el.removeEventListener(name, listener))
         this._clearAllFlashes()
         clearTimeout(this.hideTimeout)
     }
