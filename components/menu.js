@@ -1,4 +1,4 @@
-import * as AFRAME from "aframe"
+import AFRAME from "aframe"
 import "aframe-troika-text"
 import { PRIMARY_COLOR_DARK, VARIANT_LIGHT_COLOR, determineHighlightedColor } from "../utils/colors.js"
 import { getContrast, setContrastColor, computeBbox } from "../utils/utils.js"

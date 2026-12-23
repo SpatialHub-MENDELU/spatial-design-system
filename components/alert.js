@@ -1,4 +1,4 @@
-import * as AFRAME from "aframe"
+import AFRAME from "aframe"
 import { PRIMARY_COLOR_DARK, VARIANT_DARK_COLOR, VARIANT_LIGHT_COLOR, SUCCESS_COLOR, WARNING_COLOR, ERROR_COLOR, INFO_COLOR } from "../utils/colors.js"
 import "../primitives/ar-card.js"
 import closeIcon from "../assets/close.png"

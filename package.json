@@ -23,11 +23,14 @@
   },
   "dependencies": {
     "@tweenjs/tween.js": "^23.1.1",
-    "aframe": "~1.5.0",
     "aframe-extras": "^7.5.4",
     "aframe-troika-text": "^0.14.0"
   },
+  "peerDependencies": {
+    "aframe": "1.5.0 - 1.7.x"
+  },
   "devDependencies": {
+    "aframe": "~1.7.1",
     "vite": "^8.0.5"
   },
   "overrides": {

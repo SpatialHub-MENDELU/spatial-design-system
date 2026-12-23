@@ -6,7 +6,9 @@ Guidance for Claude Code when working in this repository.
 
 Spatial Design System (SDS) is a library of reusable [A-Frame](https://aframe.io) components and
 primitives for AR/VR apps, published to npm as `spatial-design-system`. Plain JavaScript (ES modules),
-no TypeScript, no test framework. A-Frame is pinned to `~1.5.0` (three.js is the version bundled with it).
+no TypeScript, no test framework. A-Frame is a peer dependency (1.5 to 1.7;
+development uses 1.7). Use `import AFRAME from "aframe"` (newer versions have only the default export) and
+`AFRAME.THREE`, never `import ... from "three"`, which can be another version than the one in A-Frame.
 
 Documentation lives in a separate repository, `spatial-design-system-docs` (VitePress, published at
 https://sds.spatialhub.cz). When you change a component's props or behaviour, the docs page usually needs

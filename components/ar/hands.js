@@ -1,4 +1,4 @@
-import * as AFRAME from "aframe";
+import AFRAME from "aframe";
 import { getPinchMidpointWorld } from "../stretchable-utils.js";
 import { jointIndices } from "./hands-utils.js";
 import { appendTo } from "../../utils/utils.js";

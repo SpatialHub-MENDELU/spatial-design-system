@@ -1,8 +1,9 @@
-import * as AFRAME from "aframe";
-import * as THREE from "three";
+import AFRAME from "aframe";
 import { VARIANT_DARK_COLOR } from "../utils/colors";
-import { OBB } from "three/addons/math/OBB.js";
 import { computeElementBoundingBox } from "./stretchable-utils.js";
+
+const { THREE } = AFRAME;
+const { OBB } = THREE;
 
 AFRAME.registerComponent("hands-hoverable", {
   schema: {
