@@ -1,4 +1,4 @@
-import * as AFRAME from "aframe"
+import AFRAME from "aframe"
 import "aframe-troika-text";
 import { VARIANT_LIGHT_COLOR, determineHighlightedColor } from "../utils/colors";
 

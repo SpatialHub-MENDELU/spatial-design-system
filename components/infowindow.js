@@ -1,4 +1,4 @@
-import * as AFRAME from 'aframe';
+import AFRAME from 'aframe';
 import { createRoundedRectShape } from '../utils/utils.js';
 import { PRIMARY_COLOR_DARK } from "../utils/colors.js"
 import * as TWEEN from '@tweenjs/tween.js';

@@ -1,6 +1,8 @@
+import AFRAME from "aframe";
 import { jointIndices } from "./ar/hands-utils.js";
-import * as THREE from "three";
-import { OBB } from "three/addons/math/OBB.js";
+
+const { THREE } = AFRAME;
+const { OBB } = THREE;
 
 export function computeElementBoundingBox(el) {
   // First, try to get bounding box from geometry component (for primitives)

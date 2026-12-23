@@ -1,6 +1,8 @@
+import AFRAME from "aframe";
 import { findNearestStretchableCorner } from "./stretchable-utils.js";
-import * as THREE from "three";
 import "../components/vrinteractive.js";
+
+const { THREE } = AFRAME;
 
 AFRAME.registerComponent("stretchable", {
   schema: {

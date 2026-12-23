@@ -1,5 +1,5 @@
 import "aframe-troika-text";
-import * as AFRAME from "aframe"
+import AFRAME from "aframe"
 import { PRIMARY_COLOR_DARK } from "../utils/colors.js"
 import { createCircleShape, createRoundedSquareShape, getContrast, setContrastColor} from "../utils/utils.js"
 

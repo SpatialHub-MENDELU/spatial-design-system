@@ -1,5 +1,6 @@
-import * as AFRAME from "aframe";
-import * as THREE from "three";
+import AFRAME from "aframe";
+
+const { THREE } = AFRAME;
 
 /*
  * This component copied from A-Frame repository and modified to work with the hands component:

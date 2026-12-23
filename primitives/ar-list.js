@@ -1,5 +1,6 @@
 import '../components/list.js';
 import { registerPrimitive } from "../utils/registerPrimitive.js";
+import { registerPrimitive } from "../utils/registerPrimitive.js";
 
 registerPrimitive('list', {
     defaultComponents: {

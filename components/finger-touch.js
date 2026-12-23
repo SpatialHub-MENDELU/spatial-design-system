@@ -1,6 +1,7 @@
-import * as AFRAME from "aframe";
-import * as THREE from "three";
+import AFRAME from "aframe";
 import { computeElementBoundingBox } from "./stretchable-utils.js";
+
+const { THREE } = AFRAME;
 
 AFRAME.registerComponent("finger-touch", {
   schema: {
