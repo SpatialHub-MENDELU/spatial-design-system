@@ -101,9 +101,11 @@ async function runChecks() {
     check("altitude: true still changes the height", Math.max(...heights.flying) > 3.7 && Math.min(...heights.flying.slice(-60)) < 2.3 && visited.flying >= 3);
     check(`gravity still pulls the NPC to the ground (${y("falling").toFixed(2)})`, y("falling") > 0.2 && y("falling") < 0.5 && visited.falling >= 1);
 
-    // The NPC stops up to horizontalPointTolerance (0.1) before a target
-    check(`#112 walked steps are never shorter than 2 (${steps.length} steps, min ${Math.min(...steps).toFixed(2)})`,
-        steps.length >= 3 && Math.min(...steps) >= 2 - 0.1);
+    // The steps are measured between targets, but the next target is chosen from the
+    // current position of the NPC: up to horizontalPointTolerance (0.1) from the last
+    // target, and up to a frame further (0.3 at 20 fps). Exact distances are checked below.
+    check(`#112 walked steps are not shorter than about 2 (${steps.length} steps, min ${Math.min(...steps).toFixed(2)})`,
+        steps.length >= 3 && Math.min(...steps) >= 2 - 0.4);
     let r = shortestStep({ minDistanceForRandomMovement: 2 }, false);
     check(`#112 3000 random points, min distance ${r.shortest.toFixed(2)}`, r.shortest >= 2 && r.inside);
     r = shortestStep({ minDistanceForRandomMovement: 2.8 }, false);
