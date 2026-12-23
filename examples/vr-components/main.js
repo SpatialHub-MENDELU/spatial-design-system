@@ -131,28 +131,28 @@ scene.innerHTML = `
     <a-text value="Controls" align="center" position="0 0.05 0.001" scale="0.1 0.1 0.1" color="white"></a-text>
     <a-entity position="-0.08 -0.02 0.001" scale="0.2 0.2 0.2">
             <a-text value="Teleporting" align="center" position="0 0.2 0" scale="0.35 0.35 0.35" color="white"></a-text>
-            <a-ar-checkbox
+            <sds-checkbox
                 id="teleportCheckbox"
                 vr-interactive
                 size="small"
                 value="true"
-            ></a-ar-checkbox>
+            ></sds-checkbox>
     </a-entity>
     <a-entity position="0 -0.02 0.001" scale="0.2 0.2 0.2">
             <a-text value="Flashlight" align="center" position="0 0.2 0" scale="0.35 0.35 0.35" color="white"></a-text>
-            <a-ar-checkbox
+            <sds-checkbox
                 id="flashlightCheckbox"
                 vr-interactive
                 size="small"
-            ></a-ar-checkbox>
+            ></sds-checkbox>
     </a-entity>
     <a-entity position="0.08 -0.02 0.001" scale="0.2 0.2 0.2">
             <a-text value="Movement" align="center" position="0 0.2 0" scale="0.35 0.35 0.35" color="white"></a-text>
-        <a-ar-switch
+        <sds-switch
             id="movementSwitch"
             size="small"
             vr-interactive
-        ></a-ar-switch>
+        ></sds-switch>
     </a-entity>
 </a-entity>
 

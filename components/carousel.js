@@ -149,7 +149,7 @@ AFRAME.registerComponent("carousel", {
         const xOffset = this.data.width / 2 - arrowAvatarRadius - padding;
 
         // Left Arrow
-        const leftArrow = document.createElement("a-ar-avatar");
+        const leftArrow = document.createElement("sds-avatar");
         leftArrow.setAttribute("image", arrowBackIcon);
         leftArrow.setAttribute("position", `${-xOffset} 0 0.05`);
         leftArrow.setAttribute("size", "small");
@@ -160,7 +160,7 @@ AFRAME.registerComponent("carousel", {
         this.buttons.push(leftArrow);
 
         // Right Arrow
-        const rightArrow = document.createElement("a-ar-avatar");
+        const rightArrow = document.createElement("sds-avatar");
         rightArrow.setAttribute("image", arrowForwardIcon);
         rightArrow.setAttribute("position", `${xOffset} 0 0.05`);
         rightArrow.setAttribute("size", "small");
@@ -178,7 +178,7 @@ AFRAME.registerComponent("carousel", {
         const previousData = this.data.previous;
         const previousLabel = previousData.label || "Previous";
         const previousWidth = this._calculateButtonWidth(previousLabel);
-        const previousButton = document.createElement("a-ar-button");
+        const previousButton = document.createElement("sds-button");
         previousButton.setAttribute("content", previousLabel);
         previousButton.setAttribute("color", previousData.color || PRIMARY_COLOR_DARK);
         previousButton.setAttribute("size", "small");
@@ -193,7 +193,7 @@ AFRAME.registerComponent("carousel", {
         const nextData = this.data.next;
         const nextLabel = nextData.label || "Next";
         const nextWidth = this._calculateButtonWidth(nextLabel);
-        const nextButton = document.createElement("a-ar-button");
+        const nextButton = document.createElement("sds-button");
         nextButton.setAttribute("content", nextLabel);
         nextButton.setAttribute("color", nextData.color || PRIMARY_COLOR_DARK);
         nextButton.setAttribute("size", "small");

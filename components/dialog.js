@@ -151,7 +151,7 @@ AFRAME.registerComponent("dialog", {
         if (label.length > 8) label = label.substring(0, 8);
         const action = buttonData.action || "close";
 
-        const buttonEl = document.createElement("a-ar-button");
+        const buttonEl = document.createElement("sds-button");
         buttonEl.setAttribute("content", label);
         buttonEl.setAttribute("size", "medium");
         buttonEl.setAttribute("textonly", true);
@@ -165,7 +165,7 @@ AFRAME.registerComponent("dialog", {
 
         // Button positioning logic
         const interButtonSpacing = 0.4; // Space between the buttons
-        const assumedButtonWidth = 0.4; // Cannot work with actual width because a-ar-button doesn't have this attribe
+        const assumedButtonWidth = 0.4; // Cannot work with actual width because sds-button doesn't have this attribe
 
         const distanceBetweenCenters = assumedButtonWidth + interButtonSpacing;
         const xPos = (index - (totalButtons - 1) / 2) * distanceBetweenCenters;
@@ -321,7 +321,7 @@ AFRAME.registerComponent("dialog", {
     },
 
     _updateButtonTextColor(textcolor) {
-        const buttons = this.el.querySelectorAll("a-ar-button");
+        const buttons = this.el.querySelectorAll("sds-button");
         buttons.forEach((button) => {
             button.setAttribute("textcolor", textcolor);
         });
@@ -335,7 +335,7 @@ AFRAME.registerComponent("dialog", {
 
     setButtons() {
         // Remove old buttons
-        const oldButtons = this.el.querySelectorAll("a-ar-button");
+        const oldButtons = this.el.querySelectorAll("sds-button");
         oldButtons.forEach(b => b.remove());
 
         let buttons = this.data.buttons;

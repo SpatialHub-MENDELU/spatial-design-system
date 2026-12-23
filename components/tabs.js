@@ -57,7 +57,7 @@ AFRAME.registerComponent("tabs", {
             this.el.removeChild(this.buttonToggleEl);
         }
 
-        this.buttonToggleEl = document.createElement("a-ar-buttontoggle");
+        this.buttonToggleEl = document.createElement("sds-buttontoggle");
         this.buttonToggleEl.setAttribute("buttons", JSON.stringify(this.data.tabitems));
         
         this.buttonToggleEl.setAttribute("size", this.data.size);

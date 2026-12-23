@@ -69,10 +69,10 @@ scene.innerHTML = `
     </a-plane>
   </a-plane>
 
-  <a-ar-button id="btn-add" position="-0.35 0.75 -1.5" content="Add" size="small"
-               color="#018A6C" textcolor="white" class="clickable"></a-ar-button>
-  <a-ar-button id="btn-remove" position="0.35 0.75 -1.5" content="Remove" size="small"
-               color="#8A8A8A" textcolor="white" class="clickable"></a-ar-button>
+  <sds-button id="btn-add" position="-0.35 0.75 -1.5" content="Add" size="small"
+               color="#018A6C" textcolor="white" class="clickable"></sds-button>
+  <sds-button id="btn-remove" position="0.35 0.75 -1.5" content="Remove" size="small"
+               color="#8A8A8A" textcolor="white" class="clickable"></sds-button>
 
   <a-text id="status3d" value="" align="center" color="black" width="2"
           position="0 0.45 -1.5"></a-text>

@@ -20,14 +20,14 @@ const icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width
 
 // Attributes of the components, and a scale to fit them in the grid
 const components = {
-    "a-ar-button": [`content="Button" icon="${icon}"`, 0.9],
-    "a-ar-chip": [`label="Chip" icon="${icon}"`, 0.5],
-    "a-ar-avatar": [`initial="AB"`, 1],
-    "a-ar-card": [`title="Card" content="Text" buttons='[{"label": "OK", "action": "ok"}]'`, 0.35],
-    "a-ar-alert": [`title="Alert" content="Text"`, 0.35],
-    "a-ar-dialog": [`title="Dialog" content="Text"`, 0.17],
-    "a-ar-progressbar": [`value="60" textvisibility="true"`, 0.22],
-    "a-ar-list": [`type="card" items="One,Two"`, 0.35],
+    "sds-button": [`content="Button" icon="${icon}"`, 0.9],
+    "sds-chip": [`label="Chip" icon="${icon}"`, 0.5],
+    "sds-avatar": [`initial="AB"`, 1],
+    "sds-card": [`title="Card" content="Text" buttons='[{"label": "OK", "action": "ok"}]'`, 0.35],
+    "sds-alert": [`title="Alert" content="Text"`, 0.35],
+    "sds-dialog": [`title="Dialog" content="Text"`, 0.17],
+    "sds-progressbar": [`value="60" textvisibility="true"`, 0.22],
+    "sds-list": [`type="card" items="One,Two"`, 0.35],
 };
 const DARK = "#101040";
 const LIGHT = "#f4f4d0";
@@ -49,7 +49,7 @@ Object.entries(components).forEach(([tag, [attributes, scale]], row) => {
     });
 });
 // The chip from issue #81
-html += `<a-ar-chip id="issue81" position="0 0 -2.2" scale="0.5 0.5 0.5" color="white" textcolor="white" outlined="true" opacity="0.2" icon="${icon}"></a-ar-chip>`;
+html += `<sds-chip id="issue81" position="0 0 -2.2" scale="0.5 0.5 0.5" color="white" textcolor="white" outlined="true" opacity="0.2" icon="${icon}"></sds-chip>`;
 scene.innerHTML = html;
 app.appendChild(scene);
 

@@ -8,18 +8,18 @@ const app = document.getElementById("app");
 
 app.innerHTML = `
 <a-scene auto-xr="autoEnter: false;" touch-raycaster>
-<a-ar-button
+<sds-button
     position="0 1.6 -3"
     size="medium"
     content="Click me"
     billboard
-></a-ar-button>
-<a-ar-checkbox
+></sds-button>
+<sds-checkbox
     position="0.9 1.6 -3"
     size="medium"
     content="Check me"
     checked="true"
     billboard
-></a-ar-checkbox>
+></sds-checkbox>
 </a-scene>
 `;

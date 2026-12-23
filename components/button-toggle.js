@@ -143,7 +143,7 @@ AFRAME.registerComponent("buttontoggle", {
         const buttonData = this.data.buttons;
     
         buttonData.forEach((data, index) => {
-            const buttonEl = document.createElement("a-ar-button");
+            const buttonEl = document.createElement("sds-button");
             
             buttonEl.setAttribute("size", this.data.size);
             buttonEl.setAttribute("opacity", this.data.opacity);

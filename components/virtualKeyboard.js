@@ -68,7 +68,7 @@ AFRAME.registerComponent('virtualKeyboard', {
   },
 
   clearKeyboard() {
-    const existingKeys = this.el.querySelectorAll('.a-ar-key');
+    const existingKeys = this.el.querySelectorAll('.sds-key');
     existingKeys.forEach(key => key.parentNode.removeChild(key));
   },
 
@@ -111,7 +111,7 @@ AFRAME.registerComponent('virtualKeyboard', {
       const moveButtonCoef = keySize / 7;
       shadowMesh.position.set(moveButtonCoef, -moveButtonCoef, -0.005);
 
-        keyEl.setAttribute('class', 'a-ar-key');
+        keyEl.setAttribute('class', 'sds-key');
         keyEl.setAttribute('position', `${this.data.position.x + xPos} ${this.data.position.y + yPos} ${this.data.position.z}`);
         keyEl.setAttribute('visible', false);
 
@@ -139,7 +139,7 @@ AFRAME.registerComponent('virtualKeyboard', {
         textEl.setAttribute('width', 2 * size);
         textEl.setAttribute('color', this.el.getAttribute("variant") === 'dark' ? 'white' : 'black');
         textEl.setAttribute('visible', false)
-        textEl.classList.add('a-ar-key-text');
+        textEl.classList.add('sds-key-text');
         keyEl.appendChild(textEl);
 
         keyEl.classList.add('clickable');
@@ -155,7 +155,7 @@ AFRAME.registerComponent('virtualKeyboard', {
 
     // Create invisible row background to not emit 'click-nothing' when missing the letter slightly
     const rowBackground = document.createElement('a-plane');
-    rowBackground.setAttribute('class', 'a-ar-key-row-background');
+    rowBackground.setAttribute('class', 'sds-key-row-background');
     rowBackground.setAttribute('position', `${this.data.position.x + xPos + rowWidth / 2 - 0.11} ${this.data.position.y + yPos} ${this.data.position.z - 0.01}`);
     rowBackground.setAttribute('width', rowWidth);
     rowBackground.setAttribute('height', 0.24); 
@@ -239,7 +239,7 @@ AFRAME.registerComponent('virtualKeyboard', {
   },
 
   changeKeysLowerUpperCase(toUpperCase) {
-    this.el.querySelectorAll('.a-ar-key').forEach((keyEl) => {
+    this.el.querySelectorAll('.sds-key').forEach((keyEl) => {
       const textEl = keyEl.querySelector('a-text');
       const key = textEl.getAttribute('value');
       // Only change letters, not special keys like 'DEL'
@@ -275,8 +275,8 @@ AFRAME.registerComponent('virtualKeyboard', {
 
   // Animating the keyboard visibility
   animateKeyVisibility(visible) {
-    const keys = Array.from(this.data.keyboard.querySelectorAll('.a-ar-key'))
-    const texts = this.el.querySelectorAll('.a-ar-key-text');
+    const keys = Array.from(this.data.keyboard.querySelectorAll('.sds-key'))
+    const texts = this.el.querySelectorAll('.sds-key-text');
 
     texts.forEach(text => {
       text.setAttribute('visible', visible)
@@ -295,7 +295,7 @@ AFRAME.registerComponent('virtualKeyboard', {
       visible ? key.classList.add('clickable') : key.classList.remove('clickable');
     });
 
-    this.el.querySelectorAll('.a-ar-key-row-background').forEach(rowBackground => {
+    this.el.querySelectorAll('.sds-key-row-background').forEach(rowBackground => {
       rowBackground.object3D.visible = true;
       visible ? rowBackground.classList.add('clickable') : rowBackground.classList.remove('clickable');
     });

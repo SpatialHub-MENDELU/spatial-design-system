@@ -11,9 +11,9 @@
 // What to check:
 //   1. Row 1 (reproduction from the issue): box items stay boxes (depth 0.3)
 //      in all three modes. The panel on the right verifies this automatically.
-//   2. Row 2: a-ar-button items. `scale` keeps the button proportions and
+//   2. Row 2: sds-button items. `scale` keeps the button proportions and
 //      text, `geometry` stretches only the button background.
-//   3. Row 3: a-ar-menu with layout=grid still renders a 2x2 grid of cells
+//   3. Row 3: sds-menu with layout=grid still renders a 2x2 grid of cells
 //      (regression check, its items have no geometry and become planes).
 //   4. Click any item: it is reported in the panel (raycasting works).
 import "../../primitives/ar-menu.js"; // also registers `grid` via components/menu.js
@@ -33,8 +33,8 @@ const boxItems = (mode) => COLORS.map((color, i) => `
             material="color: ${color}"></a-text>`).join("");
 
 const buttonItems = () => ["One", "Two", "Three", "Four"].map((label) => `
-    <a-ar-button content="${label}" size="small" color="#03FCC6" textcolor="black"
-                 class="clickable"></a-ar-button>`).join("");
+    <sds-button content="${label}" size="small" color="#03FCC6" textcolor="black"
+                 class="clickable"></sds-button>`).join("");
 
 const menuItems = `[
     {'color':'#FF3333','title':'Home','textColor':'white'},
@@ -58,7 +58,7 @@ scene.innerHTML = `
       ${boxItems(mode)}
     </a-box>
 
-    <a-text value="Row 2: a-ar-button, sizing: ${mode}" align="center" color="black"
+    <a-text value="Row 2: sds-button, sizing: ${mode}" align="center" color="black"
             position="${COLUMN_X[i]} 1.95 -1" scale="0.5 0.5 0.5"></a-text>
     <a-plane id="buttons-${mode}" width="1.4" height="0.6"
              position="${COLUMN_X[i]} 1.55 -1" color="#ECECEC"
@@ -67,10 +67,10 @@ scene.innerHTML = `
     </a-plane>
   `).join("")}
 
-  <a-text value="Row 3: a-ar-menu layout=grid (regression)" align="center" color="black"
+  <a-text value="Row 3: sds-menu layout=grid (regression)" align="center" color="black"
           position="0 1.05 -1" scale="0.5 0.5 0.5"></a-text>
-  <a-ar-menu id="menu" position="0 0.6 -1" color="#ECECEC" layout="grid"
-             items="${menuItems}"></a-ar-menu>
+  <sds-menu id="menu" position="0 0.6 -1" color="#ECECEC" layout="grid"
+             items="${menuItems}"></sds-menu>
 
   <a-sky color="#B7D9CB"></a-sky>
 `;
@@ -139,7 +139,7 @@ function render() {
 
     for (const mode of MODES) {
         html += `<h3>Row 2 · sizing: ${mode}</h3><table><tr><th>item</th><th>primitive</th><th>w × h</th><th>scale</th></tr>`;
-        for (const item of document.querySelectorAll(`#buttons-${mode} > a-ar-button`)) {
+        for (const item of document.querySelectorAll(`#buttons-${mode} > sds-button`)) {
             const d = describe(item);
             html += `<tr><td>${item.getAttribute("content")}</td><td>${d.primitive}</td><td>${d.size}</td><td>${d.scale}</td></tr>`;
         }
@@ -150,7 +150,7 @@ function render() {
     const menuOk = menuCells.length === 4 &&
         Array.from(menuCells).every((c) => (c.getAttribute("geometry") || {}).primitive === "plane");
     if (!menuOk) failures++;
-    html += `<h3>Row 3 · a-ar-menu</h3><div class="${menuOk ? "ok" : "fail"}">${menuCells.length} cells, all planes: ${menuOk ? "OK" : "FAIL"}</div>`;
+    html += `<h3>Row 3 · sds-menu</h3><div class="${menuOk ? "ok" : "fail"}">${menuCells.length} cells, all planes: ${menuOk ? "OK" : "FAIL"}</div>`;
 
     html += `</details>`;
     html = `<div class="${failures ? "fail" : "ok"}" id="summary"><b>${failures ? `${failures} check(s) failed` : "All checks passed"}</b></div>` + html;

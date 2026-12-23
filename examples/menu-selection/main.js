@@ -60,16 +60,16 @@ scene.innerHTML = `
   <a-text value="mixed (single)" align="center" width="2" color="black" position="0.8 2.15 -1"></a-text>
   <a-text value="mixed (multiple)" align="center" width="2" color="black" position="1.6 2.15 -1"></a-text>
 
-  <a-ar-menu id="basic" position="-1.6 1.6 -1" color="#ECECEC" activecolor="${ACTIVE}"
-             selectionmode="basic" items="${items}"></a-ar-menu>
-  <a-ar-menu id="single" position="-0.8 1.6 -1" color="#ECECEC" activecolor="${ACTIVE}"
-             selectionmode="single" items="${items}"></a-ar-menu>
-  <a-ar-menu id="multiple" position="0 1.6 -1" color="#ECECEC" activecolor="${ACTIVE}"
-             selectionmode="multiple" items="${items}"></a-ar-menu>
-  <a-ar-menu id="mixed-single" position="0.8 1.6 -1" color="#ECECEC" activecolor="${ACTIVE}"
-             selectionmode="single" items="${mixedItems}"></a-ar-menu>
-  <a-ar-menu id="mixed-multiple" position="1.6 1.6 -1" color="#ECECEC" activecolor="${ACTIVE}"
-             selectionmode="multiple" items="${mixedMultipleItems}"></a-ar-menu>
+  <sds-menu id="basic" position="-1.6 1.6 -1" color="#ECECEC" activecolor="${ACTIVE}"
+             selectionmode="basic" items="${items}"></sds-menu>
+  <sds-menu id="single" position="-0.8 1.6 -1" color="#ECECEC" activecolor="${ACTIVE}"
+             selectionmode="single" items="${items}"></sds-menu>
+  <sds-menu id="multiple" position="0 1.6 -1" color="#ECECEC" activecolor="${ACTIVE}"
+             selectionmode="multiple" items="${items}"></sds-menu>
+  <sds-menu id="mixed-single" position="0.8 1.6 -1" color="#ECECEC" activecolor="${ACTIVE}"
+             selectionmode="single" items="${mixedItems}"></sds-menu>
+  <sds-menu id="mixed-multiple" position="1.6 1.6 -1" color="#ECECEC" activecolor="${ACTIVE}"
+             selectionmode="multiple" items="${mixedMultipleItems}"></sds-menu>
 
   <a-sky color="#dde3ea"></a-sky>
 `;

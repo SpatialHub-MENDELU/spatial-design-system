@@ -7,8 +7,7 @@
 // Positions are measured from the rendered meshes, never from the values flexbox
 // itself computed, so a wrong size inside flexbox shows up as a wrong gap. Fully
 // transparent meshes count too: they are the touch area of a component.
-import "aframe";
-import * as AFRAME from "aframe";
+import AFRAME from "aframe";
 import "aframe-troika-text";
 
 import "../../components/flexbox/flexbox.js";
@@ -41,25 +40,25 @@ const MODEL = new URL("../hands-interaction/models/rabbit.glb", import.meta.url)
 // once in a column.
 const ITEMS = [
     ["a-box", `<a-box width="0.5" height="0.5" depth="0.05" color="#888"></a-box>`],
-    ["a-ar-button", `<a-ar-button content="Button"></a-ar-button>`],
-    ["a-ar-button with icon", `<a-ar-button content="Button" icon="${IMAGE}"></a-ar-button>`],
-    ["a-ar-button textonly", `<a-ar-button content="Button" textonly="true"></a-ar-button>`],
-    ["a-ar-checkbox", `<a-ar-checkbox value="true"></a-ar-checkbox>`],
-    ["a-ar-switch", `<a-ar-switch value="true"></a-ar-switch>`],
-    ["a-ar-chip", `<a-ar-chip label="Chip"></a-ar-chip>`],
-    ["a-ar-avatar", `<a-ar-avatar initial="SD"></a-ar-avatar>`],
-    ["a-ar-ratings", `<a-ar-ratings value="3"></a-ar-ratings>`],
-    ["a-ar-textbox", `<a-ar-textbox label="Label"></a-ar-textbox>`],
-    ["a-ar-progressbar", `<a-ar-progressbar value="60"></a-ar-progressbar>`],
-    ["a-ar-divider", `<a-ar-divider></a-ar-divider>`],
-    ["a-ar-buttontoggle", `<a-ar-buttontoggle buttons="One,Two,Three"></a-ar-buttontoggle>`],
-    ["a-ar-tabs", `<a-ar-tabs tabitems="One,Two,Three"></a-ar-tabs>`],
-    ["a-ar-list", `<a-ar-list items="One,Two"></a-ar-list>`],
-    ["a-ar-table", `<a-ar-table header="Name, Age" rows="[['Ann','30'],['Bob','25']]"></a-ar-table>`],
-    ["a-ar-alert", `<a-ar-alert title="Alert" content="Something happened."></a-ar-alert>`],
-    ["a-ar-card", `<a-ar-card title="Card" content="Card content"></a-ar-card>`],
-    ["a-ar-carousel", `<a-ar-carousel images="${IMAGE}"></a-ar-carousel>`],
-    ["a-ar-menu", `<a-ar-menu items="[{'icon':'${IMAGE}','title':'One'},{'icon':'${IMAGE}','title':'Two'}]"></a-ar-menu>`],
+    ["sds-button", `<sds-button content="Button"></sds-button>`],
+    ["sds-button with icon", `<sds-button content="Button" icon="${IMAGE}"></sds-button>`],
+    ["sds-button textonly", `<sds-button content="Button" textonly="true"></sds-button>`],
+    ["sds-checkbox", `<sds-checkbox value="true"></sds-checkbox>`],
+    ["sds-switch", `<sds-switch value="true"></sds-switch>`],
+    ["sds-chip", `<sds-chip label="Chip"></sds-chip>`],
+    ["sds-avatar", `<sds-avatar initial="SD"></sds-avatar>`],
+    ["sds-ratings", `<sds-ratings value="3"></sds-ratings>`],
+    ["sds-textbox", `<sds-textbox label="Label"></sds-textbox>`],
+    ["sds-progressbar", `<sds-progressbar value="60"></sds-progressbar>`],
+    ["sds-divider", `<sds-divider></sds-divider>`],
+    ["sds-buttontoggle", `<sds-buttontoggle buttons="One,Two,Three"></sds-buttontoggle>`],
+    ["sds-tabs", `<sds-tabs tabitems="One,Two,Three"></sds-tabs>`],
+    ["sds-list", `<sds-list items="One,Two"></sds-list>`],
+    ["sds-table", `<sds-table header="Name, Age" rows="[['Ann','30'],['Bob','25']]"></sds-table>`],
+    ["sds-alert", `<sds-alert title="Alert" content="Something happened."></sds-alert>`],
+    ["sds-card", `<sds-card title="Card" content="Card content"></sds-card>`],
+    ["sds-carousel", `<sds-carousel images="${IMAGE}"></sds-carousel>`],
+    ["sds-menu", `<sds-menu items="[{'icon':'${IMAGE}','title':'One'},{'icon':'${IMAGE}','title':'Two'}]"></sds-menu>`],
     ["a-text", `<a-text value="Hello text" color="black"></a-text>`],
     ["a-text centered", `<a-text value="Hello text" color="black" align="center"></a-text>`],
     ["a-troika-text", `<a-troika-text value="Hello text" font-size="0.2" color="black"></a-troika-text>`],
@@ -90,10 +89,10 @@ function panel(name, flexbox, children, wrapperAttributes = "") {
 
 const ref = `<a-box class="ref" width="${REF}" height="${REF}" depth="0.05" color="#ED7046"></a-box>`;
 const between = item => `${ref}${item}${ref}`;
-const button = (id, text = "Button") => `<a-ar-button data-id="${id}" content="${text}"></a-ar-button>`;
+const button = (id, text = "Button") => `<sds-button data-id="${id}" content="${text}"></sds-button>`;
 const box = (id, w = 0.5, h = 0.5) =>
     `<a-box data-id="${id}" width="${w}" height="${h}" depth="0.05" color="#018A6C"></a-box>`;
-const form = `${button("a")}<a-ar-chip label="Chip"></a-ar-chip><a-ar-checkbox></a-ar-checkbox>`;
+const form = `${button("a")}<sds-chip label="Chip"></sds-chip><sds-checkbox></sds-checkbox>`;
 const gap = `gap: ${GAP} ${GAP}`;
 
 const html = [
@@ -109,9 +108,9 @@ const html = [
         panel(`wrap items ${items}`, `wrap: true; items: ${items}; gap: ${GAP} 0.5`,
             Array.from({ length: 6 }, (_, i) => box(`w${i}`, 1.5, 0.5)).join(""))),
     panel("text change", gap, `${button("a")}${box("b")}`),
-    panel("size change", gap, `<a-ar-avatar data-id="a" initial="SD" size="small"></a-ar-avatar>${box("b")}`),
+    panel("size change", gap, `<sds-avatar data-id="a" initial="SD" size="small"></sds-avatar>${box("b")}`),
     panel("add and remove", gap, `${button("a")}${box("b")}`),
-    panel("grow", gap, `<a-ar-button data-id="a" content="Button" flex-grow></a-ar-button>${box("b")}`),
+    panel("grow", gap, `<sds-button data-id="a" content="Button" flex-grow></sds-button>${box("b")}`),
     panel("rotated", gap, `${button("a")}${button("b")}`, `rotation="0 60 0"`),
     panel("scaled parent", gap, `${button("a")}${button("b")}`, `scale="0.5 0.5 0.5"`),
     panel("model then change", gap,
@@ -292,7 +291,7 @@ async function runChecks() {
     checkGap("size change", "avatar gets a larger size");
 
     const list = container("add and remove");
-    const added = document.createElement("a-ar-button");
+    const added = document.createElement("sds-button");
     added.setAttribute("content", "Added later");
     added.dataset.id = "c";
     list.appendChild(added);

@@ -33,9 +33,8 @@ e.g. use port forwarding in the Quest browser).
     (`Properties/flex-col.js`, `Properties/flex-grow.js`). `flexboxDeprecated.js` is the old version.
   - `components/game/` – game components (`walk`, `jump`, `npc-walk`, `fly`, `game-view`).
   - `components/ar/` – AR placement components.
-- `primitives/` – A-Frame primitives (registered with `utils/registerPrimitive.js` as `sds-button`
-  and under the former name `a-ar-button`) that wrap a
-  component from `components/` and map HTML attributes to its props.
+- `primitives/` – A-Frame primitives (registered with `utils/registerPrimitive.js` as `sds-button`)
+  that wrap a component from `components/` and map HTML attributes to its props.
 - `utils/` – shared helpers (`utils.js` with `computeBbox`, `onSceneLoaded`, …; `colors.js`).
 - `scripts/ide/` – generates autocompletion data for IDEs to `ide/` (not in git, part of `npm run build`)
   from the schemas. `docs.json` holds descriptions imported from the docs repository, refresh it with

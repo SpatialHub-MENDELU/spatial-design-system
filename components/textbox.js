@@ -172,7 +172,7 @@ AFRAME.registerComponent("textbox", {
     this.data.inputElement = inputElement;
 
     inputElement.type = "text";
-    inputElement.id = "a-ar-hidden-input";
+    inputElement.id = "sds-hidden-input";
     inputElement.style.position = "absolute";
     inputElement.style.opacity = "0";
     inputElement.style.pointerEvents = "none";

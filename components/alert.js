@@ -109,7 +109,7 @@ AFRAME.registerComponent("alert", {
 
     setCard() {
         if (!this.card) {
-            this.card = document.createElement("a-ar-card");
+            this.card = document.createElement("sds-card");
             this.el.appendChild(this.card);
 
             this.card.addEventListener('appendIconClicked', () => {

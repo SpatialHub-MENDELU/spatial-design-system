@@ -1,7 +1,9 @@
 // New prefix of primitives (issue #9):
 // https://github.com/SpatialHub-MENDELU/spatial-design-system/issues/9
 //
-// Left: <sds-button> etc., right: the former <a-ar-button> etc. Both must be the same.
+// All primitives use the sds- prefix. The former names (<a-ar-button> etc.) were removed in 2.0.
+import AFRAME from "aframe";
+
 import "../../primitives/ar-alert.js";
 import "../../primitives/ar-avatar.js";
 import "../../primitives/ar-button.js";
@@ -57,10 +59,9 @@ const former = (name) => name === "bottom-sheet-menu" ? "a-bottom-sheet-menu" : 
 const scene = document.createElement("a-scene");
 let html = `<a-entity camera look-controls position="0 1.6 0"></a-entity><a-sky color="#7d8894"></a-sky>`;
 Object.entries(primitives).forEach(([name, [attributes, scale]], i) => {
-    [`sds-${name}`, former(name)].forEach((tag, side) => {
-        html += `<${tag} id="${tag}" ${attributes} scale="${scale} ${scale} ${scale}"
-            position="${(i % 4 - 1.5) * 0.95 + side * 0.42 - 0.21} ${2.8 - Math.floor(i / 4) * 0.35} -2.2"></${tag}>`;
-    });
+    const tag = `sds-${name}`;
+    html += `<${tag} id="${tag}" ${attributes} scale="${scale} ${scale} ${scale}"
+        position="${(i % 4 - 1.5) * 0.95} ${2.8 - Math.floor(i / 4) * 0.35} -2.2"></${tag}>`;
 });
 // The bottom sheet is shown in HTML
 document.body.insertAdjacentHTML("beforeend", `<div id="bottom-sheet" hidden><span id="bottom-sheet-title"></span><button id="bottom-sheet-close"></button><div id="bottom-sheet-content"></div></div>`);
@@ -71,22 +72,12 @@ const results = [];
 const check = (label, condition) => results.push({ label, ok: !!condition });
 const get = (id) => document.getElementById(id);
 
-// Data of all components of an element except its position, and of its descendants
-function describe(el) {
-    const components = Object.entries(el.components ?? {})
-        .filter(([name]) => name !== "position")
-        .map(([name, component]) => [name, JSON.stringify(component.data, (key, value) => value instanceof Node ? "node" : value)]);
-    let meshes = 0;
-    el.object3D?.traverse((object) => { if (object.isMesh) meshes++; });
-    return JSON.stringify([components.sort(), meshes, [...el.children].map(describe)]);
-}
-
 async function runChecks() {
     Object.keys(primitives).forEach((name) => {
         const el = get(`sds-${name}`);
-        const formerEl = get(former(name));
-        check(`sds-${name} is the same as ${former(name)}`,
-            el.isEntity && el.hasLoaded && el.object3D.children.length + el.children.length > 0 && describe(el) === describe(formerEl));
+        check(`sds-${name} renders`,
+            el.isEntity && el.hasLoaded && el.object3D.children.length + el.children.length > 0);
+        check(`${former(name)} is not registered`, !AFRAME.primitives.primitives[former(name)]);
     });
 
     check("texts of a card list are not changed by the grid of the menu",

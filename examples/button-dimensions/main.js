@@ -17,18 +17,18 @@ scene.innerHTML = `
   <a-entity raycaster="objects: .clickable" cursor="rayOrigin: mouse; fuse: false;"></a-entity>
   <a-sky color="#dde3ea"></a-sky>
 
-  <a-ar-button id="auto" content="Button" position="-0.9 2.2 -1.8"></a-ar-button>
-  <a-ar-button id="wide" content="Button" width="0.8" position="0 2.2 -1.8"></a-ar-button>
-  <a-ar-button id="both" content="Button" width="0.6" height="0.4" position="0.9 2.2 -1.8"></a-ar-button>
-  <a-ar-button id="icon-auto" content="Button" icon="${icon}" position="-0.9 1.8 -1.8"></a-ar-button>
-  <a-ar-button id="icon" content="Button" icon="${icon}" width="0.8" position="0 1.8 -1.8"></a-ar-button>
-  <a-ar-button id="outlined" content="Button" outlined="true" width="0.6" height="0.3" position="0.9 1.8 -1.8"></a-ar-button>
-  <a-ar-button id="rounded" content="B" rounded="true" size="small" width="0.6" height="0.1" position="-0.9 1.5 -1.8"></a-ar-button>
-  <a-ar-button id="dark" content="Button" mode="dark" position="0 1.5 -1.8"></a-ar-button>
+  <sds-button id="auto" content="Button" position="-0.9 2.2 -1.8"></sds-button>
+  <sds-button id="wide" content="Button" width="0.8" position="0 2.2 -1.8"></sds-button>
+  <sds-button id="both" content="Button" width="0.6" height="0.4" position="0.9 2.2 -1.8"></sds-button>
+  <sds-button id="icon-auto" content="Button" icon="${icon}" position="-0.9 1.8 -1.8"></sds-button>
+  <sds-button id="icon" content="Button" icon="${icon}" width="0.8" position="0 1.8 -1.8"></sds-button>
+  <sds-button id="outlined" content="Button" outlined="true" width="0.6" height="0.3" position="0.9 1.8 -1.8"></sds-button>
+  <sds-button id="rounded" content="B" rounded="true" size="small" width="0.6" height="0.1" position="-0.9 1.5 -1.8"></sds-button>
+  <sds-button id="dark" content="Button" mode="dark" position="0 1.5 -1.8"></sds-button>
 
   <a-plane flexbox="gap: 0.1 0; items: center" id="flexbox" width="1.6" height="0.3" color="white" position="0.4 1.15 -1.8">
-    <a-ar-button id="flex-1" content="One" width="0.6"></a-ar-button>
-    <a-ar-button id="flex-2" content="Two" width="0.4"></a-ar-button>
+    <sds-button id="flex-1" content="One" width="0.6"></sds-button>
+    <sds-button id="flex-2" content="Two" width="0.4"></sds-button>
   </a-plane>
 `;
 app.appendChild(scene);

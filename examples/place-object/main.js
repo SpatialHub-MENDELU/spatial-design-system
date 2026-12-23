@@ -14,7 +14,7 @@ document.querySelector("#app").innerHTML = `
     context-menu
     cross-objects
 >
-<a-ar-button
+<sds-button
     visible="false"
     content="Button"
     primary="#018A6C"
@@ -27,6 +27,6 @@ document.querySelector("#app").innerHTML = `
     faceCamera: true;
     heightRange: 0 10;
     "
-></a-ar-button>
+></sds-button>
 </a-scene>
 `;

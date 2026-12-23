@@ -13,5 +13,5 @@ registerPrimitive('bottom-sheet-menu', {
         items: 'bottom-sheet-menu.items',
         title: 'bottom-sheet-menu.title',
     }
-}, 'a-bottom-sheet-menu')
+})
 

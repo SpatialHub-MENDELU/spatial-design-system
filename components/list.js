@@ -229,7 +229,7 @@ AFRAME.registerComponent("list", {
         const itemPadding = 0.05 * sizeCoef; 
         
         // 1. Create the main column (the card body)
-        const mainColumn = document.createElement("a-ar-column");
+        const mainColumn = document.createElement("sds-column");
         mainColumn.setAttribute("width", width);
         mainColumn.setAttribute("material", "color", this.data.color);
         mainColumn.setAttribute("opacity", this.data.opacity);
@@ -274,7 +274,7 @@ AFRAME.registerComponent("list", {
 
         items.forEach((item, index) => {
             // 2. Create Row for each item
-            const row = document.createElement("a-ar-row");
+            const row = document.createElement("sds-row");
             row.setAttribute("data-layout-excluded", "");
             
             const heights = itemHeights[index];

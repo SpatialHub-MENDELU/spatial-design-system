@@ -61,7 +61,7 @@ const attributeDocsOf = (primitiveDocs, attribute) =>
     Object.entries(primitiveDocs?.props ?? {}).find(([name]) => name.toLowerCase() === attribute)?.[1];
 
 const primitives = Object.entries(registered.primitives).map(([tag, definition]) => {
-    const name = tag.replace(/^(sds-|a-ar-|a-)/, "");
+    const name = tag.replace(/^sds-/, "");
     const primitiveDocs = docs.primitives[name];
     const attributes = { ...common };
     Object.entries(definition.mappings).forEach(([attribute, target]) => {
@@ -79,11 +79,7 @@ const primitives = Object.entries(registered.primitives).map(([tag, definition])
             description: attributeDocs?.description ?? described.description,
         };
     });
-    const isFormer = !tag.startsWith("sds-");
-    return {
-        tag, attributes, isFormer, url: primitiveDocs?.url,
-        description: isFormer ? `Former name of \`<sds-${name}>\`, both are the same.` : `Spatial Design System: ${name}`,
-    };
+    return { tag, attributes, url: primitiveDocs?.url, description: `Spatial Design System: ${name}` };
 });
 
 // Components used by primitives are not useful as attributes

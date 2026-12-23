@@ -3,7 +3,7 @@
 //
 // This demo reproduces the problem from two angles:
 //
-//   1. The `a-ar-menu` primitive with `layout="grid"` / `layout="circle"`
+//   1. The `sds-menu` primitive with `layout="grid"` / `layout="circle"`
 //      (as shown in ar-vr-primitives/menu.md).
 //   2. The standalone `grid` / `circle` components with NESTED CHILDREN
 //      (the exact examples from the ar-vr-components/grid.md and
@@ -39,7 +39,7 @@ scene.innerHTML = `
             position="0 1.6 2.2"></a-entity>
 
   <!-- ===================================================================
-       Row 1 — a-ar-menu primitive (items prop), from menu.md
+       Row 1 — sds-menu primitive (items prop), from menu.md
        =================================================================== -->
   <a-text value="menu  layout=grid" align="center" color="black"
           position="-1.2 2.7 -1"></a-text>
@@ -48,21 +48,21 @@ scene.innerHTML = `
 
   <!-- Grid layout: should be a 2x2 grid of coloured cells.
        Bug: appears as one monolithic square. -->
-  <a-ar-menu
+  <sds-menu
       position="-1.2 1.9 -1"
       color="#ECECEC"
       layout="grid"
       items="${items}"
-  ></a-ar-menu>
+  ></sds-menu>
 
   <!-- Circle layout: should be a radial menu.
        Bug: nothing is visible. -->
-  <a-ar-menu
+  <sds-menu
       position="1.2 1.9 -1"
       color="#ECECEC"
       layout="circle"
       items="${items}"
-  ></a-ar-menu>
+  ></sds-menu>
 
   <!-- ===================================================================
        Row 2 — standalone components with nested children, copied verbatim

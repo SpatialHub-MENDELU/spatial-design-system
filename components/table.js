@@ -131,7 +131,7 @@ AFRAME.registerComponent("table", {
     },
 
     createDivider(y, width) {
-        const divider = document.createElement("a-ar-divider");
+        const divider = document.createElement("sds-divider");
         divider.setAttribute("position", `0 ${y} 0`);
         divider.setAttribute("length", width.toString());
         divider.setAttribute("opacity", this.data.opacity);
@@ -144,7 +144,7 @@ AFRAME.registerComponent("table", {
         const textEls = this.el.querySelectorAll("a-troika-text");
         textEls.forEach(el => el.setAttribute("fill-opacity", this.data.opacity));
         
-        const dividers = this.el.querySelectorAll("a-ar-divider");
+        const dividers = this.el.querySelectorAll("sds-divider");
         dividers.forEach(el => el.setAttribute("opacity", this.data.opacity));
     },
 
@@ -152,7 +152,7 @@ AFRAME.registerComponent("table", {
         const textEls = this.el.querySelectorAll("a-troika-text");
         textEls.forEach(el => el.setAttribute("color", this.data.color));
         
-        const dividers = this.el.querySelectorAll("a-ar-divider");
+        const dividers = this.el.querySelectorAll("sds-divider");
         dividers.forEach(el => el.setAttribute("color", this.data.color));
     }
 })

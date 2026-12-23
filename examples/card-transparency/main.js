@@ -23,20 +23,20 @@ scene.innerHTML = `
   <a-entity camera position="0 1.6 0"></a-entity>
 
   <!-- front cards, declared before the things they cover -->
-  <a-ar-card id="front-plain" position="-1.8 2.2 -2.5" color="#ffffff" opacity="0.5" title="Front"></a-ar-card>
-  <a-ar-card id="front-image" position="0 2.2 -2.5" color="#ffffff" opacity="0.5" title="Front"></a-ar-card>
-  <a-ar-card id="front-translucent" position="1.8 2.2 -2.5" color="#ffffff" opacity="0.5" title="Front"></a-ar-card>
-  <a-ar-card id="front-opaque" position="-1.8 1.2 -2.5" color="#ffffff" title="Front"></a-ar-card>
-  <a-ar-card id="front-outlined" position="0 1.2 -2.5" color="#ffffff" opacity="0.5" outlined="true" title="Front"></a-ar-card>
-  <a-ar-card id="front-alpha-image" position="1.8 1.2 -2.5" color="#ffffff" image="${image(0.5)}" title="Front"></a-ar-card>
+  <sds-card id="front-plain" position="-1.8 2.2 -2.5" color="#ffffff" opacity="0.5" title="Front"></sds-card>
+  <sds-card id="front-image" position="0 2.2 -2.5" color="#ffffff" opacity="0.5" title="Front"></sds-card>
+  <sds-card id="front-translucent" position="1.8 2.2 -2.5" color="#ffffff" opacity="0.5" title="Front"></sds-card>
+  <sds-card id="front-opaque" position="-1.8 1.2 -2.5" color="#ffffff" title="Front"></sds-card>
+  <sds-card id="front-outlined" position="0 1.2 -2.5" color="#ffffff" opacity="0.5" outlined="true" title="Front"></sds-card>
+  <sds-card id="front-alpha-image" position="1.8 1.2 -2.5" color="#ffffff" image="${image(0.5)}" title="Front"></sds-card>
 
   <!-- back cards -->
-  <a-ar-card position="-1.8 2.2 -2.8" color="#ff0000" content="Back"></a-ar-card>
-  <a-ar-card position="0 2.2 -2.8" color="#ffffff" image="${image(1)}" content="Back"></a-ar-card>
-  <a-ar-card position="1.8 2.2 -2.8" color="#ff0000" opacity="0.9" content="Back"></a-ar-card>
-  <a-ar-card position="-1.8 1.2 -2.8" color="#ff0000" content="Back"></a-ar-card>
-  <a-ar-card position="0 1.2 -2.8" color="#ff0000" content="Back"></a-ar-card>
-  <a-ar-card position="1.8 1.2 -2.8" color="#ff0000" content="Back"></a-ar-card>
+  <sds-card position="-1.8 2.2 -2.8" color="#ff0000" content="Back"></sds-card>
+  <sds-card position="0 2.2 -2.8" color="#ffffff" image="${image(1)}" content="Back"></sds-card>
+  <sds-card position="1.8 2.2 -2.8" color="#ff0000" opacity="0.9" content="Back"></sds-card>
+  <sds-card position="-1.8 1.2 -2.8" color="#ff0000" content="Back"></sds-card>
+  <sds-card position="0 1.2 -2.8" color="#ff0000" content="Back"></sds-card>
+  <sds-card position="1.8 1.2 -2.8" color="#ff0000" content="Back"></sds-card>
   <a-sky color="#00ff00"></a-sky>
 `;
 app.appendChild(scene);

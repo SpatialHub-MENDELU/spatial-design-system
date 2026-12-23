@@ -392,7 +392,7 @@ function showInstructionPanel() {
   instructionText.setAttribute("wrap-count", "35");
   instructionPanel.appendChild(instructionText);
 
-  const continueButton = document.createElement("a-ar-button");
+  const continueButton = document.createElement("sds-button");
   continueButton.setAttribute("id", "continueButton");
   continueButton.setAttribute("position", "0 -1 0.1");
   continueButton.setAttribute("size", "small");
@@ -465,9 +465,9 @@ document.querySelector("#app").innerHTML = `
           class="animal"></a-entity>
 
     <a-entity position="-0 1.5 -0.7">
-        <a-ar-button id="submitButton" position="-0.8 0 0" size="small" content="Submit" finger-touch opacity="0.5"></a-ar-button>
-        <a-ar-button id="addAnimalButton" position="0 0 0" size="small" content="Add animal" finger-touch></a-ar-button>
-        <a-ar-button id="helpButton" position="0.8 0 0" size="small" content="Help" primary="rgb(162, 162, 162)" finger-touch></a-ar-button>
+        <sds-button id="submitButton" position="-0.8 0 0" size="small" content="Submit" finger-touch opacity="0.5"></sds-button>
+        <sds-button id="addAnimalButton" position="0 0 0" size="small" content="Add animal" finger-touch></sds-button>
+        <sds-button id="helpButton" position="0.8 0 0" size="small" content="Help" primary="rgb(162, 162, 162)" finger-touch></sds-button>
     </a-entity>
 
     <a-entity id="helpPanel" visible="false" position="0 2 -1.5">

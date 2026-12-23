@@ -17,7 +17,7 @@ scene.innerHTML = `
   <a-sky color="#dde3ea"></a-sky>
   <a-box id="panel" position="0 1.6 -1" width="0.6" height="0.4" depth="0.1" color="#33658A"
          grabbable stretchable>
-    <a-ar-button id="button" content="Button" position="0 0 0.08" finger-touch></a-ar-button>
+    <sds-button id="button" content="Button" position="0 0 0.08" finger-touch></sds-button>
   </a-box>
   <a-box id="left" position="1 1.6 -1" width="0.2" height="0.2" depth="0.2" color="#efbf30" grabbable obb-collider></a-box>
   <a-box id="right" position="1.21 1.6 -1" width="0.2" height="0.2" depth="0.2" color="#9966cc" grabbable obb-collider></a-box>

@@ -22,9 +22,9 @@ if (!useMouse) scene.setAttribute("touch-raycaster", "");
 scene.innerHTML = `
   ${useMouse ? `<a-entity raycaster="objects: .clickable" cursor="rayOrigin: mouse; fuse: false;"></a-entity>` : ""}
   <a-entity camera position="0 1.6 0"></a-entity>
-  <a-ar-ratings id="flat" value="0" size="large" position="0 1.9 -1.5"></a-ar-ratings>
-  <a-ar-ratings id="rotated" value="0" size="large" position="0 1.6 -1.5" rotation="0 35 20" scale="0.8 0.8 0.8"></a-ar-ratings>
-  <a-ar-ratings id="readonly" value="2" size="large" readonly="true" position="0 1.3 -1.5"></a-ar-ratings>
+  <sds-ratings id="flat" value="0" size="large" position="0 1.9 -1.5"></sds-ratings>
+  <sds-ratings id="rotated" value="0" size="large" position="0 1.6 -1.5" rotation="0 35 20" scale="0.8 0.8 0.8"></sds-ratings>
+  <sds-ratings id="readonly" value="2" size="large" readonly="true" position="0 1.3 -1.5"></sds-ratings>
   <a-entity id="fakeHand" pointing="true"></a-entity>
   <a-sky color="#dde3ea"></a-sky>
 `;
