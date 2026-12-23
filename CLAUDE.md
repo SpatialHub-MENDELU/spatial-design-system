@@ -31,7 +31,7 @@ e.g. use port forwarding in the Quest browser).
   components, e.g. `components/menu.js` registers `menu`, `grid` and `circle`.
   - `components/flexbox/` – the `flexbox` layout component and its child properties
     (`Properties/flex-col.js`, `Properties/flex-grow.js`). `flexboxDeprecated.js` is the old version.
-  - `components/game/` – game components (`walk`, `npc-walk`, `fly`, `game-view`).
+  - `components/game/` – game components (`walk`, `jump`, `npc-walk`, `fly`, `game-view`).
   - `components/ar/` – AR placement components.
 - `primitives/` – A-Frame primitives (registered with `utils/registerPrimitive.js` as `sds-button`
   and under the former name `a-ar-button`) that wrap a

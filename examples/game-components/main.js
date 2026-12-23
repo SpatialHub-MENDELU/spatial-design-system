@@ -1,5 +1,6 @@
 import './style.css'
 import '../../components/game/walk.js'
+import '../../components/game/jump.js'
 import '../../components/game/gameview.js'
 import '../../components/game/npcWalk.js'
 import '../../components/game/fly.js'
@@ -18,7 +19,7 @@ document.querySelector('#app').innerHTML = `
 
         <a-box ammo-body="type: static;" ammo-shape="type: box" position="0 0 0" rotation="-90 0 0" width="40" height="40" depth="1" color="#008800"></a-box>
 
-        <a-entity walk="sprint: true;" id="fox-character" ammo-body="type: dynamic; angularFactor: 0 0 0; mass: 20; activationState: disableDeactivation" position="0 1.8 0">
+        <a-entity walk="sprint: true;" jump id="fox-character" ammo-body="type: dynamic; angularFactor: 0 0 0; mass: 20; activationState: disableDeactivation" position="0 1.8 0">
             <a-entity gltf-model="#fox" ammo-shape="type: hull;" position="0 -1.3 0.2" scale="1 1 1" ></a-entity>
         </a-entity>
 
