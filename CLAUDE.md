@@ -56,6 +56,9 @@ paths under `components/`, `primitives/` and `utils/` are public API – don't m
   browsers may not call it there. Use the component's `tick()` (driven by the renderer's animation loop).
 - Text is rendered with `aframe-troika-text`; its size is only known after it syncs, so bounding boxes
   measured right after creation may be empty or too small.
+- `components/interaction.js` (set on the scene) sends `hover-started/ended`, `press-started/ended` and `click`
+  to `.clickable` elements from all devices with one `detail`. Do not add device-specific click handling to
+  UI components; check changes with `examples/interaction/`.
 - Interactive elements use the `clickable` class for raycasters in examples. Some components set their own
   classes, so don't rely on extra classes on primitives surviving.
 

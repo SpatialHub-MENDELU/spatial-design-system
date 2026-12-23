@@ -75,6 +75,8 @@ AFRAME.registerComponent('virtualKeyboard', {
   createKeyboardLayout(layout) {
     const keyboard = document.createElement('a-entity');
     keyboard.setAttribute('id', 'keyboard');
+    // A click between the keys must not get to the textbox, which would close the keyboard
+    keyboard.classList.add('clickable');
     keyboard.setAttribute('billboard', {value: true})
     keyboard.setAttribute('auto-scale', {value: true})
     // keyboard.setAttribute('fit-into-fov', {percentage: 40})
@@ -281,7 +283,6 @@ AFRAME.registerComponent('virtualKeyboard', {
     texts.forEach(text => {
       text.setAttribute('visible', visible)
       text.object3D.visible = true;
-      visible ? text.classList.add('clickable') : text.classList.remove('clickable');
     })
     keys.forEach(key => {
       // Trigger animation based on visibility.
