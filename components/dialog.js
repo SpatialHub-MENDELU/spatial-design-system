@@ -1,7 +1,7 @@
 import * as AFRAME from "aframe"
 import "aframe-troika-text";
 import { PRIMARY_COLOR_DARK, VARIANT_DARK_COLOR, VARIANT_LIGHT_COLOR } from "../utils/colors.js"
-import { createRoundedRectShape, getContrast, setContrastColor} from "../utils/utils.js"
+import { createRoundedRectShape, resolveTextColor } from "../utils/utils.js"
 import "../primitives/ar-button.js" 
 
 AFRAME.registerComponent("dialog", {
@@ -9,7 +9,7 @@ AFRAME.registerComponent("dialog", {
         opacity: { type: "number", default: 1},
         color: { type: "string", default: PRIMARY_COLOR_DARK},
         mode: { type: "string", default: ""},
-        textcolor: { type: "string", default: "black"},
+        textcolor: { type: "string", default: ""},
         prependicon: { type: "string", default: ""},
         closingicon: { type: "boolean", default: false},
         title: { type: "string", default: "Dialog Title" },
@@ -70,7 +70,7 @@ AFRAME.registerComponent("dialog", {
                     this.setButtons();
                     break;
                 case 'textcolor':
-                    this.updateTextColor(); 
+                    this._updateButtonTextColor(this.updateTextColor());
                     break;
                 case 'prependicon':
                 case 'closingicon':
@@ -270,25 +270,15 @@ AFRAME.registerComponent("dialog", {
         switch (this.data.mode) {
             case "light":
                 this.el.setAttribute("material", { color: VARIANT_LIGHT_COLOR, opacity: 1 });
-                this.el.querySelector("#title").setAttribute("color", "black");
-                this.el.querySelector("#content").setAttribute("color", "black");
                 this.finalColor = VARIANT_LIGHT_COLOR;
                 break;
             case "dark":
                 this.el.setAttribute("material", { color: VARIANT_DARK_COLOR, opacity: 1 });
-                this.el.querySelector("#title").setAttribute("color", "white");
-                this.el.querySelector("#content").setAttribute("color", "white");
                 this.finalColor = VARIANT_DARK_COLOR;
                 break;
             default:
                 break;
         }
-
-        // Update text elements if they exist
-        const title = this.el.querySelector("#title");
-        const content = this.el.querySelector("#content");
-        if (title) title.setAttribute("color", this.data.mode === "light" ? "black" : "white");
-        if (content) content.setAttribute("color", this.data.mode === "light" ? "black" : "white");
     },
 
     updateDialogColor() {
@@ -299,38 +289,32 @@ AFRAME.registerComponent("dialog", {
             this.setMode();
         } else {
             this.finalColor = PRIMARY_COLOR_DARK;
-            this.updateTextColor();
         }
         
         if (this.dialogMesh) {
             this.dialogMesh.material.color.set(this.finalColor);
         }
+        this.updateTextColor();
     },
 
     updateTextColor() {
-        // Skip auto-contrast if mode is explicitly set
-        if ((this.data.mode === 'light' || this.data.mode === 'dark') 
-            && (this.data.color === PRIMARY_COLOR_DARK || this.data.color === "")) return;
-    
         if (!this.dialogMesh) return;
 
-        const dialogColorHex = `#${this.dialogMesh.material.color.getHexString()}`;
-        let textcolor = this.data.textcolor;
+        // A color set by the user has the highest priority, then the mode, then the automatic contrast
+        const isCustomColor = this.data.color !== PRIMARY_COLOR_DARK && this.data.color !== "";
+        let modeTextColor = null;
+        if (!isCustomColor && this.data.mode === "light") modeTextColor = "black";
+        if (!isCustomColor && this.data.mode === "dark") modeTextColor = "white";
 
-        // Check contrast and adjust if necessary
-        if (getContrast(textcolor, dialogColorHex) <= 60){
-            const newTextColor = setContrastColor(dialogColorHex);
-            if (newTextColor !== textcolor) {
-                textcolor = newTextColor;
-                console.log(`The text color you set does not have enough contrast. It has been set to ${textcolor} for better visibility.`);
-            }
-        }
+        const textcolor = this.data.textcolor || modeTextColor
+            || resolveTextColor("", `#${this.dialogMesh.material.color.getHexString()}`);
+        // The mode does not change the original color of the icons
+        const iconColor = !this.data.textcolor && modeTextColor ? "#FFF" : textcolor;
 
-        // Apply color to all text/icon elements
-        const elements = ["#title", "#content", "#prependIcon", "#closingIcon"];
-        elements.forEach(sel => {
+        const colors = { "#title": textcolor, "#content": textcolor, "#prependIcon": iconColor, "#closingIcon": iconColor };
+        Object.entries(colors).forEach(([sel, color]) => {
             const el = this.el.querySelector(sel);
-            if (el) el.setAttribute("color", textcolor);
+            if (el) el.setAttribute("color", color);
         });
 
         return textcolor;
@@ -366,16 +350,7 @@ AFRAME.registerComponent("dialog", {
             this._appendButton(button, index, buttons.length);
         });
 
-        // Determine button text color
-        let finalTextColor = this.data.textcolor;
-        if ((this.data.mode === "dark" || this.data.mode === "light")
-            && (this.data.color === PRIMARY_COLOR_DARK || this.data.color === "")) {
-            finalTextColor = this.data.mode === 'dark' ? 'white' : 'black';
-        } else {
-            finalTextColor = this.updateTextColor() || this.data.textcolor;
-        }
-
-        this._updateButtonTextColor(finalTextColor);
+        this._updateButtonTextColor(this.updateTextColor());
     },
 
     openDialog() {

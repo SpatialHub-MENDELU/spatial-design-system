@@ -24,6 +24,8 @@ AFRAME.registerPrimitive('a-ar-button', {
         elevated: 'button.elevated',
         tile: 'button.tile',
         animate: 'button.animate',
+        width: 'button.width',
+        height: 'button.height',
 
     }
 })

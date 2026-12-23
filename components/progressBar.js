@@ -1,7 +1,7 @@
 import * as AFRAME from "aframe";
 import * as TWEEN from "@tweenjs/tween.js";
 import { PRIMARY_COLOR_DARK, VARIANT_DARK_COLOR, VARIANT_LIGHT_COLOR, SUCCESS_COLOR, WARNING_COLOR, ERROR_COLOR, DISABLED_COLOR} from "../utils/colors.js";
-import { createRoundedRectShape, getContrast, setContrastColor} from "../utils/utils.js";
+import { createRoundedRectShape, resolveTextColor } from "../utils/utils.js";
 
 AFRAME.registerComponent("progressBar", {
     schema: {
@@ -11,7 +11,7 @@ AFRAME.registerComponent("progressBar", {
         state: { type: "string", default: ""}, // error-success-warning-disabled-indiciting
         value: { type: "number", default: 100 },
         textvisibility: {type: "boolean", default: false},
-        textcolor: { type: "string", default: "black"},
+        textcolor: { type: "string", default: ""},
         size: { type: "string", default: "medium"},
         rounded: { type: "boolean", default: false },
         reversed: { type: "boolean", default: false },
@@ -125,33 +125,23 @@ AFRAME.registerComponent("progressBar", {
         if (this.shadowMesh) this.shadowMesh.material.opacity = opacityValue * 0.65;
     },
 
+    // Text color given by the state or mode, or null if none of them is used
+    getThemeTextColor() {
+        if (this.data.state !== "") return this.data.state === "disabled" ? "black" : "white";
+        if (this.data.color !== PRIMARY_COLOR_DARK && this.data.color !== "") return null;
+        if (this.data.mode === "light") return "black";
+        if (this.data.mode === "dark") return "white";
+        return null;
+    },
+
     updateTextColor() {
-        // If the mode or state are used, ignore the text color
-        if ((this.data.state !== "") || ((this.data.mode === 'light' || this.data.mode === 'dark') &&
-            (this.data.color === PRIMARY_COLOR_DARK || this.data.color === ""))) return;
+        let textcolor = this.data.textcolor || this.getThemeTextColor();
 
-        const progressBarColorHex = this.progressBarMesh ? `#${this.progressBarMesh.material.color.getHexString()}` : null;
-        const shadowColorHex = `#${this.shadowMesh.material.color.getHexString()}`;
-        let textcolor = this.data.textcolor;
-
-        // Use normalized numeric value so non-numeric inputs don't break logic
-        const numericValue = this.getValidNumericValue(this.data.value);
-
-        // Determine the background color based on the (validated) value
-        const backgroundColorHex = numericValue < 20 ? shadowColorHex : progressBarColorHex;
-
-        // Calculate contrast
-        const contrast = getContrast(textcolor, backgroundColorHex);
-
-        // If the contrast is not high enough, adjust the text color
-        if (contrast <= 60) {
-            const newTextColor = setContrastColor(backgroundColorHex);
-
-            // Only update and alert if the color actually changes
-            if (newTextColor !== textcolor) {
-                textcolor = newTextColor;
-                console.log(`The text color you set does not have enough contrast. It has been set to ${textcolor} for better visibility.`);
-            }
+        if (!textcolor) {
+            // Determine the background color based on the (validated) value
+            const isBehindText = this.getValidNumericValue(this.data.value) >= 20;
+            const backgroundMesh = isBehindText ? this.progressBarMesh : this.shadowMesh;
+            textcolor = resolveTextColor("", `#${backgroundMesh.material.color.getHexString()}`);
         }
 
         // Update the text element's color
@@ -368,13 +358,6 @@ AFRAME.registerComponent("progressBar", {
 
         this.reverseProgressBar();
 
-        // Ensure text color is updated after reversing
-        if (textEl && this.data.state !== "") {
-            textEl.setAttribute("color", this.data.state === "disabled" ? "black" : "white");
-        } else if (textEl && this.data.mode !== "") {
-            textEl.setAttribute("color", this.data.mode === "light" ? "black" : "white");
-        }
-
         this.el.appendChild(textEl);
 
         this.updateTextColor();
@@ -410,11 +393,7 @@ AFRAME.registerComponent("progressBar", {
             shadowMesh.material.transparent = true;
         }
 
-        // Update text color based on mode
-        const textEl = this.el.querySelector("a-text");
-        if (textEl) {
-            textEl.setAttribute("color", this.data.mode === "light" ? "black" : "white");
-        }
+        this.updateTextColor();
     },
 
 
@@ -426,7 +405,6 @@ AFRAME.registerComponent("progressBar", {
         switch (this.data.state) {
             case "success":
                 this.el.setAttribute("material", { color: SUCCESS_COLOR, opacity: 1 })
-                this.el.querySelector("a-text").setAttribute("color", "white")
                 // Adjust final color to match the state
                 this.finalColor = SUCCESS_COLOR
                 if (shadowMesh) {
@@ -438,7 +416,6 @@ AFRAME.registerComponent("progressBar", {
                 break;
             case "warning":
                 this.el.setAttribute("material", { color: WARNING_COLOR, opacity: 1 })
-                this.el.querySelector("a-text").setAttribute("color", "white")
                 // Adjust final color to match the state
                 this.finalColor = WARNING_COLOR
                 if (shadowMesh) {
@@ -450,7 +427,6 @@ AFRAME.registerComponent("progressBar", {
                 break;
             case "error":
                 this.el.setAttribute("material", { color: ERROR_COLOR, opacity: 1 })
-                this.el.querySelector("a-text").setAttribute("color", "white")
                 // Adjust final color to match the state
                 this.finalColor = ERROR_COLOR
                 if (shadowMesh) {
@@ -462,7 +438,6 @@ AFRAME.registerComponent("progressBar", {
                 break;
             case "disabled":
                 this.el.setAttribute("material", { color: DISABLED_COLOR, opacity: 1 })
-                this.el.querySelector("a-text").setAttribute("color", "black")
                 // Adjust final color to match the state
                 this.finalColor = DISABLED_COLOR
                 if (shadowMesh) {

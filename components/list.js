@@ -1,13 +1,14 @@
 import * as AFRAME from "aframe"
 import "aframe-troika-text";
 import { VARIANT_LIGHT_COLOR, determineHighlightedColor } from "../utils/colors";
+import { resolveTextColor } from "../utils/utils.js";
 
 AFRAME.registerComponent("list", {
     schema: {
         width: { type: "number", default: 1.5 },
         size: { type: "string", default: "medium"},
         opacity: { type: "number", default: 1 },
-        textcolor: { type: "string", default: "black" },
+        textcolor: { type: "string", default: "" },
         color: { type: "string", default: VARIANT_LIGHT_COLOR },
         type: { type: "string", default: "text" },
         items: { 
@@ -69,7 +70,7 @@ AFRAME.registerComponent("list", {
         el.setAttribute("anchor", config.anchor || "left");
         el.setAttribute("baseline", config.baseline || "center");
         el.setAttribute("font-size", config.fontSize || 0.06);
-        el.setAttribute("color", config.color || this.data.textcolor);
+        el.setAttribute("color", config.color || this.getTextColor());
 
         if (config.clipRect) el.setAttribute("clip-rect", config.clipRect);
         if (config.position) el.setAttribute("position", config.position);
@@ -79,6 +80,12 @@ AFRAME.registerComponent("list", {
 
         parent.appendChild(el);
         return el;
+    },
+
+    getTextColor() {
+        // Only the card list has a background
+        if (this.data.type !== "card") return this.data.textcolor || "black";
+        return resolveTextColor(this.data.textcolor, this.data.color);
     },
 
     setSize() {

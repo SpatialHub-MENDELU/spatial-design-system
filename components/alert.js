@@ -1,5 +1,6 @@
 import * as AFRAME from "aframe"
 import { PRIMARY_COLOR_DARK, VARIANT_DARK_COLOR, VARIANT_LIGHT_COLOR, SUCCESS_COLOR, WARNING_COLOR, ERROR_COLOR, INFO_COLOR } from "../utils/colors.js"
+import { resolveTextColor } from "../utils/utils.js"
 import "../primitives/ar-card.js"
 import closeIcon from "../assets/close.png"
 import successIcon from "../assets/success.png"
@@ -12,7 +13,7 @@ AFRAME.registerComponent("alert", {
         opacity: { type: "number", default: 1},
         mode: { type: "string", default: ""},
         color: { type: "string", default: PRIMARY_COLOR_DARK},
-        textcolor: { type: "string", default: "black"},
+        textcolor: { type: "string", default: ""},
         state: { type: "string", default: "" },
         title: { type: "string", default: "" },
         content: { type: "string", default: "" },
@@ -75,7 +76,6 @@ AFRAME.registerComponent("alert", {
         // Determine final color based on props
         if (this.data.state !== "") {
             this.setState();
-            this.card.setAttribute("textcolor", "white");
         } else {
             this.card.setAttribute("prependicon", this.data.prependicon);
 
@@ -86,20 +86,25 @@ AFRAME.registerComponent("alert", {
             } else {
                 this.finalColor = PRIMARY_COLOR_DARK;
             }
-            this.updateTextColor();
         }
         
+        this.updateTextColor();
         this.card.setAttribute("color", this.finalColor);
     },
 
     updateTextColor() {
-        if (this.card && this.data.state === "") {
-            if ((this.data.mode === 'light' || this.data.mode === 'dark') && (this.data.color === PRIMARY_COLOR_DARK || this.data.color === "")) {
-                this.card.setAttribute("textcolor", this.data.mode === 'light' ? "black" : "white");
-            } else {
-                this.card.setAttribute("textcolor", this.data.textcolor);
-            }
+        if (!this.card) return;
+
+        let textcolor = this.data.textcolor;
+        if (!textcolor && this.data.state !== "") {
+            textcolor = resolveTextColor("", this.finalColor, { fallback: "white" });
+        } else if (!textcolor && (this.data.color === PRIMARY_COLOR_DARK || this.data.color === "")) {
+            if (this.data.mode === "light") textcolor = "black";
+            if (this.data.mode === "dark") textcolor = "white";
         }
+
+        // If it is empty, the card picks a readable color itself
+        this.card.setAttribute("textcolor", textcolor);
     },
 
     setCard() {

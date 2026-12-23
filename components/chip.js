@@ -1,6 +1,6 @@
 import * as AFRAME from "aframe"
 import { PRIMARY_COLOR_DARK, VARIANT_DARK_COLOR, VARIANT_LIGHT_COLOR } from "../utils/colors.js"
-import { createRoundedRectShape, getContrast, setContrastColor} from "../utils/utils.js"
+import { createRoundedRectShape, resolveTextColor } from "../utils/utils.js"
 
 AFRAME.registerComponent("chip", {
     schema: {
@@ -9,7 +9,7 @@ AFRAME.registerComponent("chip", {
         color: { type: "string", default: PRIMARY_COLOR_DARK},
         mode: { type: "string", default: ""},
         label: { type: "string", default: "Chip" },
-        textcolor: { type: "string", default: "black"},
+        textcolor: { type: "string", default: ""},
         icon: { type: "string", default: ""},
         iconpos: { type: "string", default: "left"},
         rounded: { type: "boolean", default: true },
@@ -77,11 +77,11 @@ AFRAME.registerComponent("chip", {
             this.setMode();
         } else {
             this.finalColor = PRIMARY_COLOR_DARK;
-            this.updateTextColor();
         }
         this.chipMesh.material.color.set(this.finalColor);
         if (this.shadowMesh) this.shadowMesh.material.color.set(this.finalColor);
-        if (this.outlineMesh) this.outlineMesh.material.color.set(this.finalColor);   
+        if (this.outlineMesh) this.outlineMesh.material.color.set(this.finalColor);
+        this.updateTextColor();
     },
 
     updateChipOpacity() {
@@ -89,54 +89,43 @@ AFRAME.registerComponent("chip", {
             this.chipMesh.material.opacity = this.data.outlined && !this.data.textonly && !this.data.elevated ? this.data.opacity * 0.6 : this.data.opacity;
         }
         if (this.outlineMesh) this.outlineMesh.material.opacity = this.data.opacity;
-        if (this.shadowMesh) this.shadowMesh.material.opacity = opacityValue * 0.65;
+        if (this.shadowMesh) this.shadowMesh.material.opacity = this.data.opacity * 0.65;
     },
 
-    updateTextColor() {
-        // If mode will be used, ignore the textcolor
-        if ((this.data.mode === 'light' || this.data.mode === 'dark') 
-            && (this.data.color === PRIMARY_COLOR_DARK || this.data.color === "") 
-            && !this.data.textonly) return;
+    // Text color given by the mode, or null if the mode is not used
+    getModeTextColor() {
+        if ((this.data.color !== PRIMARY_COLOR_DARK && this.data.color !== "") || this.data.textonly) return null;
+        if (this.data.mode === "light") return "black";
+        if (this.data.mode === "dark") return this.data.outlined && !this.data.textonly && !this.data.elevated ? VARIANT_DARK_COLOR : "white";
+        return null;
+    },
 
-        let chipColorHex;
+    // The color that the text is displayed on
+    getTextBackgroundColor() {
         // If the chip is outlined, calculate the lighter color inside color using opacity
         if (this.data.outlined && !this.data.textonly && !this.data.elevated) {
             const borderColor = new AFRAME.THREE.Color(this.data.color);
             const backgroundColor = new AFRAME.THREE.Color('#808080'); // Assuming gray background = middle between light and dark
             const opacity = this.chipMesh ? this.chipMesh.material.opacity : this.data.opacity * 0.6;
-            const blendedColor = borderColor.clone().lerp(backgroundColor, 1 - opacity);
-            chipColorHex = `#${blendedColor.getHexString()}`;
-        } else {
-            chipColorHex = `#${this.chipMesh.material.color.getHexString()}`;
+            return `#${borderColor.lerp(backgroundColor, 1 - opacity).getHexString()}`;
+        }
+        return `#${this.chipMesh.material.color.getHexString()}`;
+    },
+
+    updateTextColor() {
+        const modeTextColor = this.getModeTextColor();
+        let textcolor = this.data.textcolor || modeTextColor;
+        if (!textcolor) {
+            // There is no background to compare with if textonly is true
+            textcolor = this.data.textonly ? "black" : resolveTextColor("", this.getTextBackgroundColor(), { minContrast: 120 });
         }
 
-        let textcolor = this.data.textcolor;
-
-        // Calculate contrast
-        const contrast = getContrast(textcolor, chipColorHex);
-        
-        console.log(`Contrast between ${textcolor} and ${chipColorHex} is: ${contrast}`);
-
-        // If the contrast is not high enough, adjust the text color
-        if (contrast <= 120 && !this.data.textonly) {
-            const newTextColor = setContrastColor(chipColorHex);
-
-            // Only update and alert if the color actually changes
-            if (newTextColor !== textcolor) {
-                textcolor = newTextColor;
-                console.log(`The text color you set does not have enough contrast. It has been set to ${textcolor} for better visibility.`);
-            }
-        }
-
-        // Update the text element's color
         const textEl = this.el.querySelector("a-text");
-        if (textEl) {
-            textEl.setAttribute("color", textcolor);
-        }
+        if (textEl) textEl.setAttribute("color", textcolor);
+
+        // The mode does not change the original color of the icon
         const iconEl = this.el.querySelector("a-image");
-        if (iconEl) {
-            iconEl.setAttribute("color", textcolor);
-        }
+        if (iconEl) iconEl.setAttribute("color", !this.data.textcolor && modeTextColor ? "#FFF" : textcolor);
     },
 
     setSize() {
@@ -336,7 +325,6 @@ AFRAME.registerComponent("chip", {
         switch (this.data.mode) {
             case "light":
                 this.el.setAttribute("material", { color: VARIANT_LIGHT_COLOR, opacity: 1 });
-                this.el.querySelector("a-text").setAttribute("color", "black");
                 this.finalColor = VARIANT_LIGHT_COLOR;
                 if (shadowMesh) {
                     shadowMesh.material.color.set(VARIANT_LIGHT_COLOR);
@@ -346,15 +334,11 @@ AFRAME.registerComponent("chip", {
                 break;
             case "dark":
                 this.el.setAttribute("material", { color: VARIANT_DARK_COLOR, opacity: 1 });
-                this.el.querySelector("a-text").setAttribute("color", "white");
                 this.finalColor = VARIANT_DARK_COLOR;
                 if (shadowMesh) {
                     shadowMesh.material.color.set(VARIANT_DARK_COLOR);
                     shadowMesh.material.opacity = 0.65;
                     shadowMesh.material.transparent = true;
-                }
-                if (this.data.outlined && !this.data.textonly && !this.data.elevated) {
-                    this.el.querySelector("a-text").setAttribute("color", VARIANT_DARK_COLOR);
                 }
                 break;
             default:
