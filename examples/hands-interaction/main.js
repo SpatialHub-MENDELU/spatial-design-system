@@ -10,6 +10,7 @@ import "../../primitives/ar-button.js";
 import "../../components/controllers.js";
 import "../../components/stretchable.js";
 import "../../components/hoverable.js";
+import "../../components/draggable.js";
 
 const animals = [
   {
@@ -79,7 +80,7 @@ function spawnAnimal() {
   el.setAttribute("scale", animal.scale);
   el.setAttribute("position", animal.position);
   el.setAttribute("rotation", animal.rotation);
-  el.setAttribute("grabbable", "");
+  el.setAttribute("draggable", "");
   el.setAttribute("data-animal-id", animal.id);
   el.classList.add("animal");
 
@@ -162,7 +163,7 @@ function checkAnimalPlacement(animalEl, animalId) {
   const boxEls = document.querySelectorAll(`[data-box-for="${animalId}"]`);
   if (!boxEls || boxEls.length === 0) return;
 
-  animalEl.addEventListener("grabended", () => {
+  animalEl.addEventListener("drag-ended", () => {
     setTimeout(() => {
       for (const boxEl of boxEls) {
         checkIfInBox(animalEl, boxEl, animalId);
@@ -460,7 +461,7 @@ document.querySelector("#app").innerHTML = `
     <a-entity gltf-model="#fish"
           position="0 1.2 -0.7"
           scale="0.02 0.02 0.02"
-          grabbable
+          draggable
           data-animal-id="fish"
           class="animal"></a-entity>
 
@@ -476,16 +477,16 @@ document.querySelector("#app").innerHTML = `
         <a-text value="1. Click 'Add animal' to spawn an animal and place it in the correct box\n2. To move objects, pinch them with your fingers in the middle of the object\n3. To stretch objects, pinch them with your fingers at the edges of the object\n4. Make sure animals are touching the ground\n5. Submit and get results when done!" align="center" position="0 0.1 0.1" scale="0.12 0.12 0.12" color="black" width="8" wrap-count="30"></a-text>
     </a-entity>
 
-    <a-box data-box-for="fish" position="-0.8 1.2 0.8" depth="0.2" height="0.2" width="0.2" material="color: rgb(120, 231, 241)" opacity="0.5" grabbable stretchable="mode: scale" hoverable></a-box>
-    <a-box data-box-for="whale" position="-1 1 0.8" depth="0.7" height="0.4" width="0.4" material="color: rgb(39, 57, 224)" opacity="0.5" grabbable stretchable hoverable></a-box>
-    <a-box data-box-for="cat" position="1 0.8 1" depth="0.1" height="0.6" width="0.2" material="src: #carpet" grabbable stretchable="dimensionAxes: x, y" hoverable></a-box>
-    <a-box data-box-for="cat" position="1 1.2 1" depth="0.3" height="0.03" width="0.3" material="src: #carpet" grabbable stretchable="dimensionAxes: x, z" hoverable></a-box>
-    <a-box data-box-for="dog" position="1 0.8 0.5" depth="0.4" height="0.4" width="0.4" material="src: #textile" grabbable stretchable hoverable></a-box>
-    <a-box data-box-for="dog" position="1 0.9 0.7" depth="0.4" height="0.4" width="0.4" material="src: #textile" grabbable stretchable hoverable></a-box>
-    <a-box data-box-for="rabbit" position="-0.7 1.1 0.2" depth="0.2" height="0.025" width="0.2" material="src: #grass" grabbable stretchable="dimensionAxes: x, z" hoverable></a-box>
-    <a-box data-box-for="pig" position="-0.7 1 0.2" depth="0.3" height="0.025" width="0.3" material="src: #roof" grabbable stretchable="dimensionAxes: x, z" hoverable></a-box>
-    <a-box data-box-for="pig" position="-0.7 0.9 0.2" depth="0.3" height="0.025" width="0.3" material="src: #roof" grabbable stretchable="dimensionAxes: x, z" hoverable></a-box>
-    <a-box data-box-for="pig" position="-0.7 0.8 0.2" depth="0.3" height="0.05" width="0.3" material="src: #wood" grabbable stretchable="dimensionAxes: x, z" hoverable></a-box>
+    <a-box data-box-for="fish" position="-0.8 1.2 0.8" depth="0.2" height="0.2" width="0.2" material="color: rgb(120, 231, 241)" opacity="0.5" draggable stretchable="mode: scale" hoverable></a-box>
+    <a-box data-box-for="whale" position="-1 1 0.8" depth="0.7" height="0.4" width="0.4" material="color: rgb(39, 57, 224)" opacity="0.5" draggable stretchable hoverable></a-box>
+    <a-box data-box-for="cat" position="1 0.8 1" depth="0.1" height="0.6" width="0.2" material="src: #carpet" draggable stretchable="dimensionAxes: x, y" hoverable></a-box>
+    <a-box data-box-for="cat" position="1 1.2 1" depth="0.3" height="0.03" width="0.3" material="src: #carpet" draggable stretchable="dimensionAxes: x, z" hoverable></a-box>
+    <a-box data-box-for="dog" position="1 0.8 0.5" depth="0.4" height="0.4" width="0.4" material="src: #textile" draggable stretchable hoverable></a-box>
+    <a-box data-box-for="dog" position="1 0.9 0.7" depth="0.4" height="0.4" width="0.4" material="src: #textile" draggable stretchable hoverable></a-box>
+    <a-box data-box-for="rabbit" position="-0.7 1.1 0.2" depth="0.2" height="0.025" width="0.2" material="src: #grass" draggable stretchable="dimensionAxes: x, z" hoverable></a-box>
+    <a-box data-box-for="pig" position="-0.7 1 0.2" depth="0.3" height="0.025" width="0.3" material="src: #roof" draggable stretchable="dimensionAxes: x, z" hoverable></a-box>
+    <a-box data-box-for="pig" position="-0.7 0.9 0.2" depth="0.3" height="0.025" width="0.3" material="src: #roof" draggable stretchable="dimensionAxes: x, z" hoverable></a-box>
+    <a-box data-box-for="pig" position="-0.7 0.8 0.2" depth="0.3" height="0.05" width="0.3" material="src: #wood" draggable stretchable="dimensionAxes: x, z" hoverable></a-box>
 
     </a-entity>
 

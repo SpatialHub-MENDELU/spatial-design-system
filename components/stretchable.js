@@ -24,7 +24,6 @@ AFRAME.registerComponent("stretchable", {
     // This allows corner selection even when the corner extends beyond the surface threshold
   },
   init() {
-    this.el.setAttribute("obb-collider", "");
     this.el.classList.add("interactable", "interactive", "clickable");
 
     // Store the original scale for scaling bounds calculation
@@ -122,17 +121,6 @@ AFRAME.registerComponent("stretchable", {
 
     const detail = evt.detail;
     const handOrController = detail.hand || detail.controller;
-
-    const handEl = detail.hand;
-    if (handEl) {
-      // Store original grabEnabled state if not already stored
-      if (this.pinchState.originalGrabEnabled === undefined) {
-        const grabEnabledAttr = handEl.getAttribute("hand-grabbable-controls");
-        this.pinchState.originalGrabEnabled =
-          grabEnabledAttr?.grabEnabled ?? true;
-      }
-      handEl.setAttribute("hand-grabbable-controls", "grabEnabled", false);
-    }
 
     // Only respond if this is the same hand/controller that started the stretch
     if (handOrController !== this.pinchState.handOrController) return;
@@ -240,15 +228,6 @@ AFRAME.registerComponent("stretchable", {
       finalScale: this.el.object3D.scale.clone(),
       pinchState: this.pinchState,
     });
-
-    const handEl = detail.hand;
-    if (handEl && this.pinchState.originalGrabEnabled !== undefined) {
-      handEl.setAttribute(
-        "hand-grabbable-controls",
-        "grabEnabled",
-        this.pinchState.originalGrabEnabled
-      );
-    }
 
     this.pinchState = null;
     this.isActive = false;

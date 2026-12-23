@@ -51,7 +51,23 @@ export function simulateDevices(scene) {
     const handSource = { targetRayMode: "tracked-pointer", targetRaySpace: "hand", hand: new Map() };
 
     // The tested hand is driven by hand: A-Frame gets no poses, so it does not overwrite these
-    const hand = { get el() { return get("right"); }, get controls() { return this.el.components["hand-tracking-controls"]; } };
+    const hand = {
+        side: "right",
+        get el() { return get(this.side); },
+        get controls() { return this.el.components["hand-tracking-controls"]; },
+        useSide(side) { this.side = side; },
+
+        // Moves the closed fingers to a point. The rotation is of the wrist, relative to the rig.
+        reach(point, rotation = new THREE.Quaternion(), isTicked = true) {
+            setFinger(point, false);
+            // The pinch point of `stretchable` is computed from the joints
+            [4, 9].forEach((joint) => new THREE.Matrix4().setPosition(this.controls.indexTipPosition).toArray(this.controls.jointPoses, joint * 16));
+            this.detail = { position: this.controls.indexTipPosition.clone(), wristRotation: rotation.clone() };
+            if (isTicked) tick();
+        },
+        // started, moved or ended, as A-Frame emits it
+        pinch(state) { this.el.emit(`pinch${state}`, this.detail); },
+    };
     function setFinger(point, isPointing = true) {
         hand.controls.hasPoses = true;
         hand.el.object3D.updateWorldMatrix(true, false);

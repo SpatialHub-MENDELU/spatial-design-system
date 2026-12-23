@@ -38,9 +38,16 @@ const TRACKING_TIMEOUT = 500;
  *
  * A click is emitted when a press ends on the element where it started. Fingers click on contact.
  * Options of single elements are in the component `clickable`, a highlight is in `hoverable`.
+ * Elements with `draggable` can be moved, they emit drag-started, drag-moved and drag-ended.
+ *
+ * One pinch does one thing: on a corner of a `stretchable` element it stretches, elsewhere inside of
+ * a `draggable` element it drags, and at a distance it clicks.
  * A click beside all elements emits `click-nothing` on the scene.
  */
 AFRAME.registerComponent("interaction", {
+  // So that a dragged element does not lag behind the hand
+  after: ["tracked-controls", "hand-tracking-controls"],
+
   schema: {
     // Any of: mouse, touch, controller, hand
     sources: { type: "array", default: ["mouse", "touch", "controller", "hand"] },
@@ -54,7 +61,7 @@ AFRAME.registerComponent("interaction", {
   init() {
     // Key: id of a pointer event, XRInputSource, or an entity of a controller or a hand
     this.pointers = new Map();
-    // Controllers and hands that are stretching or dragging something, so they must not click
+    // Controllers and hands that are stretching something, so they must not click
     this.busyEls = new Set();
     this.boxes = new WeakMap();
     this.targets = this.el.getElementsByClassName(TARGET_CLASS);
@@ -72,11 +79,14 @@ AFRAME.registerComponent("interaction", {
     this.box = new THREE.Box3();
     this.pressRay = new THREE.Ray();
     this.sphere = new THREE.Sphere();
+    this.dragPosition = new THREE.Vector3();
+    this.dragRotation = new THREE.Quaternion();
+    this.parentRotation = new THREE.Quaternion();
 
     [
       "onPointerMove", "onPointerDown", "onPointerUp", "onPointerCancel", "onSelectStart", "onSelectEnd",
       "onEnterXR", "onExitXR", "onButtonDown", "onButtonUp", "onControllerDisconnected",
-      "onPinchStart", "onPinchEnd", "onBusy", "onFree", "addCanvasListeners",
+      "onPinchStart", "onPinchMove", "onPinchEnd", "onBusy", "onFree", "addCanvasListeners",
     ].forEach((name) => { this[name] = this[name].bind(this); });
 
     this.sceneListeners = {
@@ -84,9 +94,11 @@ AFRAME.registerComponent("interaction", {
       "exit-vr": this.onExitXR,
       controllerdisconnected: this.onControllerDisconnected,
       pinchstarted: this.onPinchStart,
+      pinchmoved: this.onPinchMove,
       pinchended: this.onPinchEnd,
       "stretch-started": this.onBusy,
       "stretch-ended": this.onFree,
+      // Of the A-Frame component `hand-tracking-grab-controls`
       grabstarted: this.onBusy,
       grabended: this.onFree,
     };
@@ -116,6 +128,7 @@ AFRAME.registerComponent("interaction", {
     });
     this.updateControllers();
     this.updateHands();
+    this.pointers.forEach((pointer) => this.updateDrag(pointer));
   },
 
   isEnabled(source) {
@@ -139,6 +152,7 @@ AFRAME.registerComponent("interaction", {
   removePointer(key) {
     const pointer = this.pointers.get(key);
     if (!pointer) return;
+    this.endDrag(pointer);
     this.cancelPresses(pointer);
     this.setTarget(pointer, null);
     this.pointers.delete(key);
@@ -162,7 +176,7 @@ AFRAME.registerComponent("interaction", {
 
   press(pointer, button) {
     if (pointer.presses.has(button)) return;
-    if (pointer.sourceEl && this.busyEls.has(pointer.sourceEl)) return;
+    if (this.isBusy(pointer)) return;
     if (this.isDisabled(pointer.targetEl)) return;
     // Without a target it can still become a `click-nothing`
     pointer.presses.set(button, pointer.targetEl);
@@ -176,7 +190,12 @@ AFRAME.registerComponent("interaction", {
     if (el) this.emit(pointer, el, "press-ended", button);
     if (el !== pointer.targetEl || !this.isClickButton(button, el)) return;
     if (el) this.emit(pointer, el, "click", button);
-    else if (!this.isDragged(pointer)) this.emit(pointer, this.el, "click-nothing", button);
+    else if (!this.isCameraTurned(pointer)) this.emit(pointer, this.el, "click-nothing", button);
+  },
+
+  // Does something else than hovering and clicking
+  isBusy(pointer) {
+    return !!pointer.drag || this.busyEls.has(pointer.sourceEl);
   },
 
   isDisabled(el) {
@@ -196,8 +215,8 @@ AFRAME.registerComponent("interaction", {
     presses.forEach(([button, el]) => el && this.emit(pointer, el, "press-ended", button));
   },
 
-  // Dragging beside elements turns the camera (`look-controls`)
-  isDragged({ event, downEvent }) {
+  // Moving a pressed mouse beside elements turns the camera (`look-controls`)
+  isCameraTurned({ event, downEvent }) {
     return !!downEvent && Math.hypot(event.clientX - downEvent.clientX, event.clientY - downEvent.clientY) > MAX_CLICK_DRAG;
   },
 
@@ -217,6 +236,91 @@ AFRAME.registerComponent("interaction", {
   getSide(el) {
     const tracked = Object.entries(el.components).find(([name, component]) => name.endsWith("-controls") && component.data?.hand);
     return tracked?.[1].data.hand ?? null;
+  },
+
+  /* ---------- dragging ---------- */
+
+  // Returns false if there is nothing to drag by this button (null for a pinch)
+  startDrag(pointer, button) {
+    const { targetEl, hit } = pointer;
+    const draggable = targetEl && findNearestComponent(targetEl, "draggable");
+    if (!draggable?.data.enabled || this.isBusy(pointer)) return false;
+    if (button !== null) {
+      if (!draggable.data.buttons.includes(button)) return false;
+      // Buttons in a panel dragged by the trigger can still be clicked
+      if (targetEl !== draggable.el && this.isClickButton(button, targetEl)) return false;
+    }
+
+    const { el } = draggable;
+    // Taking the element from the other hand
+    this.pointers.forEach((other) => { if (other.drag?.el === el) this.endDrag(other); });
+    this.stopTouch(pointer);
+
+    // The element keeps its position relative to the hand or the controller
+    this.updatePose(pointer);
+    el.object3D.updateWorldMatrix(true, false);
+    const inverseRotation = this.dragRotation.clone().invert();
+    pointer.drag = {
+      el,
+      button,
+      point: el.object3D.worldToLocal(button === null ? this.dragPosition.clone() : hit.point.clone()),
+      position: el.object3D.getWorldPosition(new THREE.Vector3()).sub(this.dragPosition).applyQuaternion(inverseRotation),
+      rotation: el.object3D.getWorldQuaternion(new THREE.Quaternion()).premultiply(inverseRotation),
+      lastPosition: el.object3D.position.clone(),
+      lastRotation: el.object3D.quaternion.clone(),
+    };
+    this.emitDrag(pointer, "drag-started");
+    return true;
+  },
+
+  // World position and rotation of what drags, in `dragPosition` and `dragRotation`
+  updatePose({ sourceEl, pinch }) {
+    const { object3D } = sourceEl;
+    object3D.updateWorldMatrix(true, false);
+    object3D.getWorldQuaternion(this.dragRotation);
+    if (!pinch) {
+      object3D.getWorldPosition(this.dragPosition);
+      return;
+    }
+    // Fingers move while the entity of the hand stays at the origin of the rig
+    object3D.localToWorld(this.dragPosition.copy(pinch.position));
+    this.dragRotation.multiply(pinch.wristRotation);
+  },
+
+  updateDrag(pointer) {
+    const { drag } = pointer;
+    if (!drag) return;
+    const { el } = drag;
+    if (!el.isConnected || !el.components.draggable?.data.enabled) {
+      this.endDrag(pointer);
+      return;
+    }
+
+    this.updatePose(pointer);
+    const { object3D } = el;
+    object3D.parent.updateWorldMatrix(true, false);
+    object3D.parent.getWorldQuaternion(this.parentRotation);
+    object3D.position.copy(drag.position).applyQuaternion(this.dragRotation).add(this.dragPosition);
+    object3D.parent.worldToLocal(object3D.position);
+    object3D.quaternion.copy(this.dragRotation).multiply(drag.rotation).premultiply(this.parentRotation.invert());
+
+    if (object3D.position.distanceToSquared(drag.lastPosition) < 1e-12 && object3D.quaternion.angleTo(drag.lastRotation) < 1e-6) return;
+    drag.lastPosition.copy(object3D.position);
+    drag.lastRotation.copy(object3D.quaternion);
+    this.emitDrag(pointer, "drag-moved");
+  },
+
+  endDrag(pointer) {
+    if (!pointer.drag) return;
+    this.emitDrag(pointer, "drag-ended");
+    pointer.drag = null;
+  },
+
+  emitDrag(pointer, name) {
+    const { el, button, point } = pointer.drag;
+    el.object3D.updateWorldMatrix(true, false);
+    pointer.hit = { el, point: el.object3D.localToWorld(point.clone()), intersection: null };
+    this.emit(pointer, el, name, button);
   },
 
   /* ---------- finding the target ---------- */
@@ -422,7 +526,6 @@ AFRAME.registerComponent("interaction", {
 
   /* ---------- controllers ---------- */
 
-  // `controllers` forwards the buttons also to the element hit by the ray. Those are not controllers.
   isController(el) {
     return !!el.components?.raycaster && !el.components["hand-tracking-controls"] && this.getSide(el) !== null;
   },
@@ -439,8 +542,7 @@ AFRAME.registerComponent("interaction", {
 
   updateController(pointer) {
     const { raycaster } = pointer.sourceEl.components;
-    const isBusy = this.busyEls.has(pointer.sourceEl);
-    const hit = isBusy ? null : this.findFirstHit(raycaster.intersections);
+    const hit = this.isBusy(pointer) ? null : this.findFirstHit(raycaster.intersections);
     this.setTarget(pointer, this.keepPressed(pointer, hit, raycaster.raycaster.ray));
   },
 
@@ -448,14 +550,21 @@ AFRAME.registerComponent("interaction", {
     if (!this.isEnabled("controller") || !this.isController(event.target)) return;
     const pointer = this.getPointer(event.target, "controller", event.target);
     this.updateController(pointer);
-    this.press(pointer, BUTTONS[event.type.replace(/down$/, "")]);
+    const button = BUTTONS[event.type.replace(/down$/, "")];
+    if (!this.startDrag(pointer, button)) this.press(pointer, button);
   },
 
   onButtonUp(event) {
     const pointer = this.pointers.get(event.target);
     if (!pointer) return;
+    const button = BUTTONS[event.type.replace(/up$/, "")];
+    if (pointer.drag?.button === button) {
+      this.updateDrag(pointer);
+      this.endDrag(pointer);
+      return;
+    }
     this.updateController(pointer);
-    this.release(pointer, BUTTONS[event.type.replace(/up$/, "")]);
+    this.release(pointer, button);
   },
 
   onControllerDisconnected(event) {
@@ -463,14 +572,21 @@ AFRAME.registerComponent("interaction", {
     this.busyEls.delete(event.target);
   },
 
-  // Stretching and dragging use the same buttons and gestures as a click
+  // Stretching uses the same buttons and gestures as a click
   onBusy(event) {
     const el = event.detail.handOrController ?? event.target;
     this.busyEls.add(el);
     const pointer = this.pointers.get(el);
-    if (!pointer) return;
+    if (pointer) this.stopTouch(pointer);
+  },
+
+  // Ends hovering and pressing. The hand that then stays in an element hovers it again, without a click.
+  stopTouch(pointer) {
     this.cancelPresses(pointer);
     this.setTarget(pointer, null);
+    pointer.touchedEl = null;
+    pointer.isTouchPressed = false;
+    pointer.isOutside = false;
   },
 
   onFree(event) {
@@ -496,7 +612,7 @@ AFRAME.registerComponent("interaction", {
 
   updateHand(pointer, hand) {
     const { sourceEl } = pointer;
-    if (this.busyEls.has(sourceEl)) return;
+    if (this.isBusy(pointer)) return;
 
     sourceEl.object3D.updateWorldMatrix(true, false);
     sourceEl.object3D.localToWorld(this.tip.copy(hand.indexTipPosition));
@@ -543,14 +659,24 @@ AFRAME.registerComponent("interaction", {
 
   onPinchStart(event) {
     const pointer = this.pointers.get(event.target);
-    // A pinch inside of an element is for grabbing it, a pinch at a distance is a click
-    if (!pointer || pointer.source !== "hand" || pointer.touchedEl) return;
-    this.press(pointer, null);
+    if (pointer?.source !== "hand" || this.isBusy(pointer)) return;
+    pointer.pinch = event.detail;
+    // A pinch inside of an element drags it, a pinch at a distance is a click
+    if (pointer.touchedEl) this.startDrag(pointer, null);
+    else this.press(pointer, null);
+  },
+
+  onPinchMove(event) {
+    const pointer = this.pointers.get(event.target);
+    if (pointer?.pinch) pointer.pinch = event.detail;
   },
 
   onPinchEnd(event) {
     const pointer = this.pointers.get(event.target);
-    if (pointer?.source === "hand" && !pointer.isTouchPressed) this.release(pointer, null);
+    if (pointer?.source !== "hand") return;
+    if (pointer.drag) this.endDrag(pointer);
+    else if (!pointer.isTouchPressed) this.release(pointer, null);
+    pointer.pinch = null;
   },
 
   // The innermost target that contains the point. From more of them a much smaller one (a key of
