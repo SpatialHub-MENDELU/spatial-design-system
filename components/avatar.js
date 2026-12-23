@@ -1,14 +1,14 @@
 import "aframe-troika-text";
 import * as AFRAME from "aframe"
 import { PRIMARY_COLOR_DARK } from "../utils/colors.js"
-import { createCircleShape, createRoundedSquareShape, getContrast, setContrastColor} from "../utils/utils.js"
+import { createCircleShape, createRoundedSquareShape, resolveTextColor } from "../utils/utils.js"
 
 AFRAME.registerComponent("avatar", {
     schema: {
         size: { type: "string", default: "medium"},
         opacity: { type: "number", default: 1 },
         color: { type: "string", default: PRIMARY_COLOR_DARK},
-        textcolor: { type: "string", default: "white"},
+        textcolor: { type: "string", default: ""},
         initial: { type: "string", default: "" },
         image: { type: "string", default: ""},
         tile: { type: "boolean", default: false },
@@ -71,17 +71,7 @@ AFRAME.registerComponent("avatar", {
     updateTextColor() {
         if (!this.avatarMesh || !this.avatarMesh.material) return;
         const avatarColorHex = `#${this.avatarMesh.material.color.getHexString()}`;
-        let textcolor = this.data.textcolor || "white";
-
-        // Calculate contrast and adjust if needed
-        const contrast = getContrast(textcolor, avatarColorHex);
-        if (contrast <= 120) {
-            const newTextColor = setContrastColor(avatarColorHex);
-            if (newTextColor && newTextColor !== textcolor) {
-                textcolor = newTextColor;
-                console.log(`The text color you set does not have enough contrast. It has been set to ${textcolor} for better visibility.`);
-            }
-        }
+        const textcolor = resolveTextColor(this.data.textcolor, avatarColorHex, { fallback: "white", minContrast: 120 });
 
         // Update the text color of text and image elements
         const elements = ["a-troika-text", "a-image"];
@@ -161,13 +151,12 @@ AFRAME.registerComponent("avatar", {
     },
 
     // Helper to create troika text
-    _appendText(value, fontSize, color) {
+    _appendText(value, fontSize) {
         const el = document.createElement("a-troika-text");
         el.setAttribute("value", value);
         el.setAttribute("align", "center");
         el.setAttribute("baseline", "center");
         el.setAttribute("anchor", "center");
-        el.setAttribute("color", color);
         el.setAttribute("font-size", fontSize);
         el.setAttribute("position", "0 0 0.01");
         el.setAttribute("letter-spacing", "0");
@@ -196,7 +185,7 @@ AFRAME.registerComponent("avatar", {
         if (image) {
             this._appendImage(image, sizeCoef);
         }  else if (text) {
-            this._appendText(text, sizeCoef, this.data.textcolor);
+            this._appendText(text, sizeCoef);
         }
 
         this.createAvatar();

@@ -8,8 +8,7 @@ import {
 } from "../utils/colors.js";
 import {
   createPartiallyRoundedRectShape,
-  getContrast,
-  setContrastColor,
+  resolveTextColor,
 } from "../utils/utils.js";
 import { determineHighlightedColor } from "../utils/colors.js";
 
@@ -20,7 +19,7 @@ AFRAME.registerComponent("button", {
     color: { type: "string", default: PRIMARY_COLOR_DARK },
     mode: { type: "string", default: "" },
     text: { type: "string", default: "" },
-    textcolor: { type: "string", default: "black" },
+    textcolor: { type: "string", default: "" },
     icon: { type: "string", default: "" },
     iconpos: { type: "string", default: "left" },
     contentsize: { type: "number", default: 1 },
@@ -32,6 +31,8 @@ AFRAME.registerComponent("button", {
     elevated: { type: "boolean", default: true }, // Button has shadow by default
     tile: { type: "boolean", default: false },
     animate: { type: "boolean", default: true },
+    width: { type: "number", default: 0 }, // 0 = calculated from the content
+    height: { type: "number", default: 0 }, // 0 = calculated from the size
   },
 
   init() {
@@ -41,6 +42,19 @@ AFRAME.registerComponent("button", {
     this.setContent();
     this.setMode();
     this.updateButtonColor();
+
+    this.onClick = this.onClick.bind(this);
+    this.el.setAttribute("class", "clickable");
+    this.el.addEventListener("click", this.onClick);
+  },
+
+  remove() {
+    this.el.removeEventListener("click", this.onClick);
+  },
+
+  onClick() {
+    if (this.data.animate) this.animateButtonOnClick();
+    this.el.emit("button-clicked", { button: this.el });
   },
 
   update(oldData) {
@@ -63,6 +77,8 @@ AFRAME.registerComponent("button", {
         case "rounded":
         case "roundedsides":
         case "tile":
+        case "width":
+        case "height":
           this.setContent();
           break;
         case "text":
@@ -103,11 +119,11 @@ AFRAME.registerComponent("button", {
           this.setMode();
       } else {
           this.finalColor = PRIMARY_COLOR_DARK;
-          this.updateTextColor();
       }
       this.buttonMesh.material.color.set(this.finalColor);
       if (this.shadowMesh) this.shadowMesh.material.color.set(this.finalColor);
-      if (this.outlineMesh) this.outlineMesh.material.color.set(this.finalColor);   
+      if (this.outlineMesh) this.outlineMesh.material.color.set(this.finalColor);
+      this.updateTextColor();
   },
 
   updateButtonOpacity() {
@@ -118,51 +134,40 @@ AFRAME.registerComponent("button", {
       if (this.shadowMesh) this.shadowMesh.material.opacity = this.data.opacity * 0.65;
   },
 
-  updateTextColor() {
-      // If mode will be used, ignore the textcolor
-      if ((this.data.mode === 'light' || this.data.mode === 'dark') 
-          && (this.data.color === PRIMARY_COLOR_DARK || this.data.color === "") 
-          && !this.data.textonly) return;
+  // Text color given by the mode, or null if the mode is not used
+  getModeTextColor() {
+      if ((this.data.color !== PRIMARY_COLOR_DARK && this.data.color !== "") || this.data.textonly) return null;
+      if (this.data.mode === "light") return "black";
+      if (this.data.mode === "dark") return this.data.outlined && !this.data.textonly ? VARIANT_DARK_COLOR : "white";
+      return null;
+  },
 
-      let buttonColorHex;
+  // The color that the text is displayed on
+  getTextBackgroundColor() {
       // If the button is outlined, calculate the lighter color inside color using opacity
       if (this.data.outlined && !this.data.textonly) {
           const borderColor = new AFRAME.THREE.Color(this.data.color);
-          const backgroundColor = new AFRAME.THREE.Color('#808080'); // Assuming gray background
+          const backgroundColor = new AFRAME.THREE.Color('#808080'); // Assuming gray background = middle between light and dark
           const opacity = this.buttonMesh ? this.buttonMesh.material.opacity : this.data.opacity * 0.6;
-          const blendedColor = borderColor.clone().lerp(backgroundColor, 1 - opacity);
-          buttonColorHex = `#${blendedColor.getHexString()}`;
-      } else {
-          buttonColorHex = `#${this.buttonMesh.material.color.getHexString()}`;
+          return `#${borderColor.lerp(backgroundColor, 1 - opacity).getHexString()}`;
+      }
+      return `#${this.buttonMesh.material.color.getHexString()}`;
+  },
+
+  updateTextColor() {
+      const modeTextColor = this.getModeTextColor();
+      let textcolor = this.data.textcolor || modeTextColor;
+      if (!textcolor) {
+          // There is no background to compare with if textonly is true
+          textcolor = this.data.textonly ? "black" : resolveTextColor("", this.getTextBackgroundColor(), { minContrast: 120 });
       }
 
-      let textcolor = this.data.textcolor;
-
-      // Calculate contrast
-      const contrast = getContrast(textcolor, buttonColorHex);
-      
-      console.log(`Contrast between ${textcolor} and ${buttonColorHex} is: ${contrast}`);
-
-      // If the contrast is not high enough, adjust the text color
-      if (contrast <= 120 && !this.data.textonly) {
-          const newTextColor = setContrastColor(buttonColorHex);
-
-          // Only update and alert if the color actually changes
-          if (newTextColor !== textcolor) {
-              textcolor = newTextColor;
-              console.log(`The text color you set does not have enough contrast. It has been set to ${textcolor} for better visibility.`);
-          }
-      }
-
-      // Update the text element's color
       const textEl = this.el.querySelector("a-troika-text");
-      if (textEl) {
-          textEl.setAttribute("color", textcolor);
-      }
+      if (textEl) textEl.setAttribute("color", textcolor);
+
+      // The mode does not change the original color of the icon
       const iconEl = this.el.querySelector("a-image");
-      if (iconEl) {
-          iconEl.setAttribute("color", textcolor);
-      }
+      if (iconEl) iconEl.setAttribute("color", !this.data.textcolor && modeTextColor ? "#FFF" : textcolor);
   },
 
   setSize() {
@@ -198,6 +203,9 @@ AFRAME.registerComponent("button", {
         borderRadius = 0;
     }
 
+    // The corners must fit in a button with manual dimensions
+    borderRadius = Math.min(borderRadius, width / 2, height / 2);
+
     if (this.data.roundedsides === "left") {
         roundedsides = "left";
     } else if (this.data.roundedsides === "right") {
@@ -227,7 +235,7 @@ AFRAME.registerComponent("button", {
     if (this.data.outlined && !this.data.textonly) buttonGeometry.translate(0, 0, -0.005);
 
     const buttonMaterial = new AFRAME.THREE.MeshBasicMaterial({
-      color: this.data.color, 
+      color: this.finalColor, 
       opacity: opacityValue,
       transparent: true,
     });
@@ -248,7 +256,7 @@ AFRAME.registerComponent("button", {
       );
       const outlineGeometry = new AFRAME.THREE.ShapeGeometry(outlineShape);
       const outlineMaterial = new AFRAME.THREE.MeshBasicMaterial({
-        color: this.data.color,
+        color: this.finalColor,
         opacity: this.data.opacity,
         transparent: true,
       });
@@ -266,7 +274,7 @@ AFRAME.registerComponent("button", {
     if (this.data.elevated && !this.data.textonly && !this.data.outlined) {
       const shadowGeometry = new AFRAME.THREE.ShapeGeometry(buttonShape);
       const shadowMaterial = new AFRAME.THREE.MeshBasicMaterial({
-        color: this.data.color,
+        color: this.finalColor,
         opacity: 0.65 * opacityValue,
         transparent: true,
       });
@@ -345,7 +353,11 @@ AFRAME.registerComponent("button", {
 
     const height = sizeCoef + 2 * innerPadding;
 
-    this.createButton(width, height);
+    // Manual dimensions resize only the background, the content stays centered in it
+    this.createButton(
+      this.data.width > 0 ? this.data.width : width,
+      this.data.height > 0 ? this.data.height : height
+    );
 
     const textEl = this._appendText(text, sizeCoef);
     let iconEl = null;
@@ -357,11 +369,11 @@ AFRAME.registerComponent("button", {
         let iconXPosition;
         
         if (iconpos === "right") {
-            textXPosition = -this.width/2 + outerPadding + textWidth/2;
-            iconXPosition = -this.width/2 + outerPadding + textWidth + innerPadding + iconWidth/2;
+            textXPosition = -width/2 + outerPadding + textWidth/2;
+            iconXPosition = -width/2 + outerPadding + textWidth + innerPadding + iconWidth/2;
         } else {
-            iconXPosition = -this.width/2 + innerPadding + iconWidth/2;
-            textXPosition = -this.width/2 + innerPadding + iconWidth + innerPadding + textWidth/2;
+            iconXPosition = -width/2 + innerPadding + iconWidth/2;
+            textXPosition = -width/2 + innerPadding + iconWidth + innerPadding + textWidth/2;
         }
         
         textEl.setAttribute("position", { x: textXPosition, y: 0, z: 0.05 });
@@ -369,13 +381,6 @@ AFRAME.registerComponent("button", {
     }
 
     this.updateTextColor();
-
-    this.el.setAttribute("class", "clickable");
-    this.el.addEventListener("click", () => {
-      console.log("button clicked");
-      if (this.data.animate) this.animateButtonOnClick();
-      this.el.emit("button-clicked", { button: this.el });
-    });
   },
 
   setMode() {
@@ -388,7 +393,6 @@ AFRAME.registerComponent("button", {
       switch (this.data.mode) {
           case "light":
               this.el.setAttribute("material", { color: VARIANT_LIGHT_COLOR, opacity: 1 });
-              this.el.querySelector("a-troika-text").setAttribute("color", "black");
               this.finalColor = VARIANT_LIGHT_COLOR;
               if (shadowMesh) {
                   shadowMesh.material.color.set(VARIANT_LIGHT_COLOR);
@@ -398,15 +402,11 @@ AFRAME.registerComponent("button", {
               break;
           case "dark":
               this.el.setAttribute("material", { color: VARIANT_DARK_COLOR, opacity: 1 });
-              this.el.querySelector("a-troika-text").setAttribute("color", "white");
               this.finalColor = VARIANT_DARK_COLOR;
               if (shadowMesh) {
                   shadowMesh.material.color.set(VARIANT_DARK_COLOR);
                   shadowMesh.material.opacity = 0.65;
                   shadowMesh.material.transparent = true;
-              }
-              if (this.data.outlined && !this.data.textonly) {
-                  this.el.querySelector("a-troika-text").setAttribute("color", VARIANT_DARK_COLOR);
               }
               break;
           default:

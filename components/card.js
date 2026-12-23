@@ -1,7 +1,7 @@
 import * as AFRAME from "aframe"
 import "aframe-troika-text";
 import { PRIMARY_COLOR_DARK, VARIANT_DARK_COLOR, VARIANT_LIGHT_COLOR } from "../utils/colors.js"
-import { createRoundedRectShape, getContrast, setContrastColor} from "../utils/utils.js"
+import { createRoundedRectShape, resolveTextColor } from "../utils/utils.js"
 import "../primitives/ar-button.js" 
 
 AFRAME.registerComponent("card", {
@@ -9,7 +9,7 @@ AFRAME.registerComponent("card", {
         opacity: { type: "number", default: 1},
         mode: { type: "string", default: ""},
         color: { type: "string", default: PRIMARY_COLOR_DARK},
-        textcolor: { type: "string", default: "black"},
+        textcolor: { type: "string", default: ""},
         title: { type: "string", default: "" },
         subtitle: { type: "string", default: "" },
         content: { type: "string", default: "" },
@@ -61,7 +61,7 @@ AFRAME.registerComponent("card", {
                     this.setButtons();
                     break;
                 case 'textcolor':
-                    this.updateTextColor(); 
+                    this._updateButtonTextColor(this.updateTextColor());
                     break;
                 case 'prependicon':
                 case 'appendicon':
@@ -377,22 +377,16 @@ AFRAME.registerComponent("card", {
     updateTextColor() {
         if (!this.cardMesh) return;
 
-        // Determine if we should use automatic contrast or mode-based color
-        let targetTextColor;
+        // A color set by the user has the highest priority, then the mode, then the automatic contrast
+        let targetTextColor = this.data.textcolor;
         const isCustomColor = this.data.color !== PRIMARY_COLOR_DARK && this.data.color !== "";
 
-        if (!isCustomColor && this.data.mode === "light") {
+        if (!targetTextColor && !isCustomColor && this.data.mode === "light") {
             targetTextColor = "black";
-        } else if (!isCustomColor && this.data.mode === "dark") {
+        } else if (!targetTextColor && !isCustomColor && this.data.mode === "dark") {
             targetTextColor = "white";
         } else {
-            // Logic for custom colors or no mode: Use contrast check
-            const cardColorHex = `#${this.cardMesh.material.color.getHexString()}`;
-            targetTextColor = this.data.textcolor;
-
-            if (getContrast(targetTextColor, cardColorHex) <= 60) {
-                targetTextColor = setContrastColor(cardColorHex);
-            }
+            targetTextColor = resolveTextColor(targetTextColor, `#${this.cardMesh.material.color.getHexString()}`);
         }
 
         // Apply to elements
@@ -448,16 +442,7 @@ AFRAME.registerComponent("card", {
             this._appendButton(button, index, buttons.length);
         });
 
-        // Determine button text color
-        let finalTextColor = this.data.textcolor;
-        if ((this.data.mode === "dark" || this.data.mode === "light")
-            && (this.data.color === PRIMARY_COLOR_DARK || this.data.color === "")) {
-            finalTextColor = this.data.mode === 'dark' ? 'white' : 'black';
-        } else {
-            finalTextColor = this.updateTextColor() || this.data.textcolor;
-        }
-
-        this._updateButtonTextColor(finalTextColor);
+        this._updateButtonTextColor(this.updateTextColor());
     },
 
     updateCardImage() {

@@ -193,6 +193,22 @@ export function setContrastColor(color) {
 }
 
 /**
+ * Resolves the text color of a component. A color set by the user is always used
+ * as it is. Otherwise, the fallback color is used, unless it would be hard to read
+ * on the background; then black or white is picked, whichever has a better contrast.
+ * @param {string} textcolor - color set by the user, or an empty string
+ * @param {string} backgroundColor
+ * @param {{fallback?: string, minContrast?: number}} options - minContrast is on the scale 0-255
+ * @returns {string}
+ */
+export function resolveTextColor(textcolor, backgroundColor, { fallback = "black", minContrast = 60 } = {}) {
+  if (textcolor) return textcolor;
+  return getContrast(fallback, backgroundColor) > minContrast
+    ? fallback
+    : setContrastColor(backgroundColor);
+}
+
+/**
  * Centers the geometry of a 3D model associated with an A-Frame entity.
  * NOTE: the model should already be loaded.
  * Use it inside the {@link on3DModelLoaded} callback.
