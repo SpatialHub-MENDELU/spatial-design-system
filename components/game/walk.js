@@ -286,6 +286,9 @@ AFRAME.registerComponent("walk", {
         this.currentAnimation = name;
         this.currentTimeScale = reverse ? -0.99 : 0.99;
 
+        // The jump component plays its own animation and sets this one after the landing
+        if (this.el.components.jump?.isAnimating) return;
+
         this.characterModel.setAttribute('animation-mixer', {
             clip: name,
             crossFadeDuration: this.crossFadeDuration,
