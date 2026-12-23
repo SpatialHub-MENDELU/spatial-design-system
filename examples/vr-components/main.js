@@ -3,7 +3,7 @@ import "../../primitives/ar-button.js";
 import "../../components/position.js";
 import "../../components/controllers.js";
 import "../../components/autoVr.js";
-import "../../components/vrInteractive.js";
+import "../../components/vrinteractive.js";
 import "../../components/controllerMovement.js";
 import "../../components/controllerTeleport.js";
 import "../../primitives/ar-checkbox.js";
