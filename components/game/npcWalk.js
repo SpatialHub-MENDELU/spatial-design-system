@@ -12,7 +12,7 @@ AFRAME.registerComponent('npc-walk', {
 
         allowRotation: {type: "boolean", default: true}, // If true, it allows the NPC to rotate smoothly in the direction of movement.
         rotationSpeed: {type: "number", default: 500}, // Speed at which the NPC rotates toward its walking direction
-        allowGravity: {type: "boolean", default: true}, // If false, the NPC is not affected by gravity and can float if altitude is enabled.
+        allowGravity: {type: "boolean", default: true}, // If false, the NPC is not affected by gravity: it keeps its current height, or flies to the height of the points if altitude is enabled.
 
         type: {type: "string", default: "points"}, // "points" or "randomMoving". The randomMoving enables random walking within the defined range area. The points type is walking through defined points defined in the points property.
 
@@ -36,6 +36,7 @@ AFRAME.registerComponent('npc-walk', {
         zMax: {type: "number", default: 5}, // Maximum allowed position along the Z-axis (forward boundary). Prevents the entity from moving too far forward. Only used when type is set to randomMoving.
         yMin: {type: "number", default: 0}, // Minimum allowed position along the Y-axis (downward boundary). Prevents the entity from moving too far down. Only used when type is set to randomMoving.
         yMax: {type: "number", default: 5}, // Maximum allowed position along the Y-axis (upward boundary). Prevents the entity from moving too far up. Only used when type is set to randomMoving.
+        minDistanceForRandomMovement: {type: "number", default: 0}, // Minimum distance between the NPC and its next random point. Prevents the NPC from vibrating around one place. Horizontal distance unless altitude is enabled. If no point of the area is far enough, the farthest corner is used. Only used when type is set to randomMoving.
     },
 
     init() {
@@ -242,6 +243,7 @@ AFRAME.registerComponent('npc-walk', {
         if (!isPositiveNumber(this.data.crossFadeDuration, "crossFadeDuration", true)) this.wrongInput = true
         if (!isPositiveNumber(this.data.slowDownRadius, "slowDownRadius")) this.wrongInput = true
         if (!isPositiveNumber(this.data.minSlowdownSpeed, "minSlowdownSpeed")) this.wrongInput = true
+        if (!isPositiveNumber(this.data.minDistanceForRandomMovement, "minDistanceForRandomMovement", true)) this.wrongInput = true
 
         if (!isValidValue(this.data.type, "type", ["points", "randomMoving"])) this.wrongInput = true
     },
@@ -419,7 +421,16 @@ AFRAME.registerComponent('npc-walk', {
 
     setGravity() {
         if (this.allowGravity) this.el.body.setGravity(new Ammo.btVector3(0, this.gravityY, 0));
-        else this.el.body.setGravity(new Ammo.btVector3(0, 0, 0));
+        else {
+            this.el.body.setGravity(new Ammo.btVector3(0, 0, 0));
+
+            // Without gravity, nothing would stop a vertical movement caused by a collision
+            if (!this.altitude) {
+                const velocity = this.el.body.getLinearVelocity();
+                velocity.setY(0);
+                this.el.body.setLinearVelocity(velocity);
+            }
+        }
     },
 
     pointsMovement(deltaSec) {
@@ -543,6 +554,31 @@ AFRAME.registerComponent('npc-walk', {
     },
 
     generateRandomPosition() {
+        const currentPosition = this.el.object3D.position;
+        const minDistance = this.data.minDistanceForRandomMovement;
+        const maxAttempts = 50;
+
+        for (let i = 0; i < maxAttempts; i++) {
+            const position = this.getRandomPositionInRange();
+            if (position.distanceTo(currentPosition) >= minDistance) return position;
+        }
+
+        // Points that are far enough are rare or do not exist
+        return this.getFarthestCorner();
+    },
+
+    getFarthestCorner() {
+        const { x, y, z } = this.el.object3D.position;
+        const farthest = (value, min, max) => Math.abs(value - min) > Math.abs(value - max) ? min : max;
+
+        return new THREE.Vector3(
+            farthest(x, this.xMin, this.xMax),
+            this.altitude ? farthest(y, this.yMin, this.yMax) : y,
+            farthest(z, this.zMin, this.zMax)
+        );
+    },
+
+    getRandomPositionInRange() {
         const currentPosition = this.el.object3D.position;
 
         if (this.altitude) {
