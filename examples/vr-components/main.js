@@ -92,8 +92,8 @@ scene.innerHTML = `
 <a-box position="-12 2 2" width="8" height="4" depth="0.2" color="#444444" class="interactive"></a-box>
 
 <!-- Lights -->
-<a-entity light="type: ambient; color: #BBB; intensity: 0.5"></a-entity>
-<a-entity light="type: directional; color: #FFF; intensity: 0.6" position="-0.5 1 1"></a-entity>
+<a-entity light="type: ambient; color: #BBB; intensity: 1.57"></a-entity>
+<a-entity light="type: directional; color: #FFF; intensity: 1.88" position="-0.5 1 1"></a-entity>
 
 <!-- Flashlight attached to left controller -->
 <a-entity
@@ -114,7 +114,7 @@ scene.innerHTML = `
         rotation="90 0 0"
     ></a-entity>
     <a-entity
-        light="type: spot; color: #FFFFCC; intensity: 1.0; angle: 20; penumbra: 0.3; decay: 0.5; distance: 10"
+        light="type: spot; color: #FFFFCC; intensity: 3.14; angle: 20; penumbra: 0.3; decay: 0.5; distance: 10"
         position="0 0 -0.08"
         rotation="0 0 0"
     ></a-entity>
