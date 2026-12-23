@@ -553,8 +553,8 @@
         "items": {
           "description": "Defines menu items. Each item can include icon, title, color, textColor and selectable (set `false` for action items that never stay selected, see Action Items). Example: `[{ \"icon\": \"home.svg\", \"title\": \"Home\", \"color\": \"red\", \"textColor\": \"white\" }]`."
         },
-        "clickable": {
-          "description": "Enables or disables interaction with menu items."
+        "showselection": {
+          "description": "Whether a clicked item is highlighted."
         },
         "layout": {
           "description": "Determines how menu items are arranged (grid or circle).",
@@ -886,6 +886,33 @@
     }
   },
   "components": {
+    "attach-to": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/attach-to.html",
+      "props": {
+        "side": {
+          "description": "Which controller or hand to follow.",
+          "values": [
+            "left",
+            "right"
+          ]
+        },
+        "sources": {
+          "description": "What the element can follow. If both are tracked, the first one is used."
+        },
+        "offset": {
+          "description": "Position relative to the controller or the wrist, in meters."
+        },
+        "rotation": {
+          "description": "Rotation relative to the controller or the wrist, in degrees."
+        },
+        "faceCamera": {
+          "description": "Turns the element to the camera. _rotation_ is then added to that direction."
+        },
+        "hideUntracked": {
+          "description": "Hides the element while there is nothing to follow, so also outside of XR. With `false` it stays at the last place."
+        }
+      }
+    },
     "auto-position": {
       "url": "https://sds.spatialhub.cz/ar-vr-components/auto-position.html",
       "props": {
@@ -949,20 +976,23 @@
         }
       }
     },
-    "controller-attach": {
-      "url": "https://sds.spatialhub.cz/ar-vr-components/controller-attach.html",
+    "clickable": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/clickable.html",
       "props": {
-        "hand": {
-          "description": "Which controller to attach to (\"left\" or \"right\")"
+        "enabled": {
+          "description": "Set `false` to stop clicks, also on the parts of the element."
         },
-        "offset": {
-          "description": "Position offset from the controller in meters"
+        "buttons": {
+          "description": "Buttons of a controller that click: `trigger`, `grip`, `a`, `b`, `x`, `y`, `menu`, `trackpad`, `thumbstick`."
         },
-        "rotation": {
-          "description": "Rotation offset in degrees (x, y, z Euler angles)"
+        "pressAnimation": {
+          "description": "Whether the element shrinks while it is pressed."
         },
-        "faceCamera": {
-          "description": "Makes the attached object always face the camera"
+        "pressScale": {
+          "description": "Size of the pressed element, relative to its normal size."
+        },
+        "touchTolerance": {
+          "description": "How far from the element a fingertip still touches it, in meters. With `-1` the value of interaction is used."
         }
       }
     },
@@ -992,6 +1022,9 @@
     "controller-teleport": {
       "url": "https://sds.spatialhub.cz/ar-vr-components/controller-teleport.html",
       "props": {
+        "enabled": {
+          "description": "Whether teleporting is on"
+        },
         "hand": {
           "description": "Which controller to use for teleporting (\"left\" or \"right\")"
         },
@@ -1002,7 +1035,7 @@
           "description": "Height offset applied after teleporting (in meters)"
         },
         "interactionClass": {
-          "description": "CSS class that defines teleportable surfaces"
+          "description": "CSS class of the surfaces, or of a group with the surfaces"
         }
       }
     },
@@ -1026,6 +1059,17 @@
         },
         "raycastLength": {
           "description": "Maximum length of the controller raycast (in meters)"
+        }
+      }
+    },
+    "draggable": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/draggable.html",
+      "props": {
+        "enabled": {
+          "description": "Whether the element can be dragged. `false` also ends a drag that is in progress."
+        },
+        "buttons": {
+          "description": "Buttons of a controller that drag: `trigger`, `grip`, `a`, `b`, `x`, `y`, `menu`, `trackpad`, `thumbstick`."
         }
       }
     },
@@ -1153,23 +1197,6 @@
         }
       }
     },
-    "hands-hoverable": {
-      "url": "https://sds.spatialhub.cz/ar-vr-components/hands-hoverable.html",
-      "props": {
-        "useOverlayGeometry": {
-          "description": "Whether to render a 3D overlay box around the hovered object."
-        },
-        "useWireframe": {
-          "description": "Whether the hover overlay should be rendered as a wireframe instead of a colored box."
-        },
-        "overlaySizeRatio": {
-          "description": "Additional padding applied to the overlay box to make the hover highlight more visible."
-        },
-        "hoverColor": {
-          "description": "Color of the overlay geometry or wireframe when the element is hovered."
-        }
-      }
-    },
     "hands": {
       "url": "https://sds.spatialhub.cz/ar-vr-components/hands.html",
       "props": {
@@ -1184,6 +1211,34 @@
         },
         "rightHandColor": {
           "description": "Color for the right hand model"
+        }
+      }
+    },
+    "hoverable": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/hoverable.html",
+      "props": {
+        "color": {
+          "description": "Color of the highlight."
+        },
+        "opacity": {
+          "description": "Opacity of the highlight."
+        },
+        "padding": {
+          "description": "Distance of the highlight from the element, in meters."
+        }
+      }
+    },
+    "interaction": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/interaction.html",
+      "props": {
+        "sources": {
+          "description": "Devices that are used."
+        },
+        "far": {
+          "description": "Reach of the mouse, touches and distant pinches, in meters. Controllers have their own _raycastLength_."
+        },
+        "touchTolerance": {
+          "description": "How far from an element a fingertip still touches it, in meters. UI elements are flat, so do not set it to 0."
         }
       }
     },
@@ -1233,49 +1288,33 @@
     "stretchable": {
       "url": "https://sds.spatialhub.cz/ar-vr-components/stretchable.html",
       "props": {
+        "enabled": {
+          "description": "Whether the element can be stretched."
+        },
+        "buttons": {
+          "description": "Buttons of a controller that stretch: `trigger`, `grip`, `a`, `b`, `x`, `y`, `menu`, `trackpad`, `thumbstick`."
+        },
         "mode": {
-          "description": "Stretch mode: `\"scale\"` for uniform scaling, `\"dimensions\"` for axis-specific scaling."
+          "description": "`scale` keeps the proportions, `dimensions` resizes each axis separately.",
+          "values": [
+            "scale",
+            "dimensions"
+          ]
         },
         "dimensionAxes": {
-          "description": "Axes allowed for non-uniform scaling when `mode: \"dimensions\"`."
+          "description": "Axes that can be resized in the mode `dimensions`."
         },
         "maxSize": {
-          "description": "Maximum allowed size multiplier applied to the original scale of the object."
+          "description": "Largest size, as a multiple of the original one."
         },
         "minSize": {
-          "description": "Minimum allowed size multiplier applied to the original scale of the object."
+          "description": "Smallest size, as a multiple of the original one."
         },
         "maxBoxTouchDistance": {
-          "description": "Distance (in meters) within which a gesture must be to consider the object’s bounding box as “touching.”"
+          "description": "How far from the surface of the element a pinch still takes it, in meters."
         },
         "maxCornerSelectDistance": {
-          "description": "Distance threshold for selecting the nearest corner of the bounding box. Looser than `maxBoxTouchDistance`."
-        }
-      }
-    },
-    "vr-interactive": {
-      "url": "https://sds.spatialhub.cz/ar-vr-components/vr-interactive.html",
-      "props": {
-        "enabledButtons": {
-          "description": "Controller buttons that will trigger interaction with the object"
-        },
-        "clickAnimation": {
-          "description": "Whether to animate the object when clicked"
-        },
-        "highlightEnabled": {
-          "description": "Whether to show visual highlighting when pointing at the object"
-        },
-        "highlightColor": {
-          "description": "Color of the highlight effect"
-        },
-        "highlightOpacity": {
-          "description": "Opacity of the highlight effect (0.0-1.0)"
-        },
-        "borderWidth": {
-          "description": "Width of the highlight border"
-        },
-        "scaleOnClick": {
-          "description": "Scale factor applied to the object when clicked (0.9 = 90% of size)"
+          "description": "How far from a corner a pinch or a ray still takes it, in meters."
         }
       }
     },
@@ -1441,6 +1480,23 @@
         },
         "rotation": {
           "description": "Sets the initial rotation of the camera in degrees."
+        }
+      }
+    },
+    "jump": {
+      "url": "https://sds.spatialhub.cz/game-components/jump.html",
+      "props": {
+        "keyJump": {
+          "description": "Key used to jump."
+        },
+        "height": {
+          "description": "Height of the jump in metres."
+        },
+        "jumpClipName": {
+          "description": "Name of the animation clip played during the jump. Use `*` for any characters, e.g. `*Jump*`."
+        },
+        "enabled": {
+          "description": "If `false`, the character cannot jump."
         }
       }
     },
