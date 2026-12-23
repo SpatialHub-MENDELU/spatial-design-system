@@ -1,6 +1,7 @@
 import '../components/button.js'
+import { registerPrimitive } from "../utils/registerPrimitive.js"
 
-AFRAME.registerPrimitive('a-ar-button', {
+registerPrimitive('button', {
     defaultComponents: {
         button: { },
     },

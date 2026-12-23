@@ -1,6 +1,7 @@
 import '../components/divider.js'
+import { registerPrimitive } from "../utils/registerPrimitive.js"
 
-AFRAME.registerPrimitive('a-ar-divider', {
+registerPrimitive('divider', {
     defaultComponents: {
         divider: { },
     },

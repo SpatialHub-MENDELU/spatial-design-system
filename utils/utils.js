@@ -1,7 +1,9 @@
 /** @typedef {import('aframe').Scene} AScene */
 /** @typedef {import('aframe').Entity} AEntity */
 
-import { THREE } from "aframe";
+import AFRAME from "aframe";
+
+const { THREE } = AFRAME;
 
 export function isObjectTrulyVisible(el) {
   if (!el.visible) return false;

@@ -1,4 +1,4 @@
-import * as AFRAME from "aframe";
+import AFRAME from "aframe";
 
 /**
  * @deprecated - Merged into autoXr.js

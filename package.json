@@ -11,23 +11,29 @@
   "files": [
     "/assets",
     "/components",
+    "/ide",
     "/primitives",
     "/public",
     "/utils",
     "/.gitignore",
     "/umd"
   ],
+  "web-types": "./ide/web-types.json",
   "scripts": {
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build && node scripts/ide/generate.mjs",
+    "ide:docs": "node scripts/ide/import-docs.mjs"
   },
   "dependencies": {
     "@tweenjs/tween.js": "^23.1.1",
-    "aframe": "~1.5.0",
     "aframe-extras": "^7.5.4",
     "aframe-troika-text": "^0.14.0"
   },
+  "peerDependencies": {
+    "aframe": "1.5.0 - 1.7.x"
+  },
   "devDependencies": {
+    "aframe": "~1.7.1",
     "vite": "^8.0.5"
   },
   "overrides": {

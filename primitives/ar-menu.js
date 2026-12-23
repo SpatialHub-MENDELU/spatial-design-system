@@ -1,6 +1,7 @@
 import '../components/menu.js'
+import { registerPrimitive } from "../utils/registerPrimitive.js"
 
-AFRAME.registerPrimitive('a-ar-menu', {
+registerPrimitive('menu', {
   defaultComponents: {
     geometry: { primitive: 'circle', segments: 128},
     menu: { size: 'medium', items: [] },

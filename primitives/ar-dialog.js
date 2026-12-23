@@ -1,6 +1,7 @@
 import '../components/dialog.js'
+import { registerPrimitive } from "../utils/registerPrimitive.js"
 
-AFRAME.registerPrimitive('a-ar-dialog', {
+registerPrimitive('dialog', {
     defaultComponents: {
         dialog: { },
     },

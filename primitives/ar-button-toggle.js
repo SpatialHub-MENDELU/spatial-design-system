@@ -1,6 +1,7 @@
 import '../components/button-toggle.js'
+import { registerPrimitive } from "../utils/registerPrimitive.js"
 
-AFRAME.registerPrimitive('a-ar-buttontoggle', {
+registerPrimitive('buttontoggle', {
     defaultComponents: {
         buttontoggle: { },
     },

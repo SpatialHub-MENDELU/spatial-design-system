@@ -1,4 +1,4 @@
-import * as AFRAME from "aframe";
+import AFRAME from "aframe";
 
 AFRAME.registerComponent("vr-interactive", {
   schema: {

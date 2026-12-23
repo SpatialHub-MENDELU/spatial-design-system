@@ -1,5 +1,5 @@
 import "aframe";
-import * as AFRAME from "aframe";
+import AFRAME from "aframe";
 
 import "../../components/autoXr.js";
 import "../../components/ar/hands.js";

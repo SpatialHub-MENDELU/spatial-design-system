@@ -1,6 +1,7 @@
 import '../components/checkbox.js'
+import { registerPrimitive } from "../utils/registerPrimitive.js"
 
-AFRAME.registerPrimitive('a-ar-checkbox', {
+registerPrimitive('checkbox', {
     defaultComponents: {
         checkbox: {},
     },

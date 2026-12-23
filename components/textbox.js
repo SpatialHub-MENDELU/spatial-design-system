@@ -1,4 +1,4 @@
-import * as AFRAME from "aframe";
+import AFRAME from "aframe";
 import {
   PRIMARY_COLOR_DARK,
   VARIANT_DARK_COLOR,

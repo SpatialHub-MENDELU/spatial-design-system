@@ -1,4 +1,4 @@
-import * as AFRAME from "aframe";
+import AFRAME from "aframe";
 import { PRIMARY_COLOR, VARIANT_DARK_COLOR } from "../utils/colors.js";
 import { createStarShape } from "../utils/utils.js";
 

@@ -1,4 +1,4 @@
-import * as AFRAME from "aframe"
+import AFRAME from "aframe"
 import "aframe-troika-text";
 import "../primitives/ar-divider.js" 
 

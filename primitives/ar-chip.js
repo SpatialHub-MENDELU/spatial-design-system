@@ -1,6 +1,7 @@
 import '../components/chip.js'
+import { registerPrimitive } from "../utils/registerPrimitive.js"
 
-AFRAME.registerPrimitive('a-ar-chip', {
+registerPrimitive('chip', {
     defaultComponents: {
         chip: { },
     },

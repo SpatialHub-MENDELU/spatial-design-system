@@ -1,4 +1,4 @@
-import * as AFRAME from "aframe";
+import AFRAME from "aframe";
 
 // Named breakpoints in ascending order, with their default meter thresholds.
 // The container's `customBreakpoints` overrides these thresholds positionally.

@@ -1,4 +1,4 @@
-import * as AFRAME from "aframe";
+import AFRAME from "aframe";
 import "aframe-troika-text";
 import * as TWEEN from "@tweenjs/tween.js";
 import {

@@ -1,4 +1,4 @@
-import * as AFRAME from "aframe";
+import AFRAME from "aframe";
 import { VARIANT_DARK_COLOR, VARIANT_LIGHT_COLOR } from "../utils/colors.js"
 import { createRoundedSquareShape, createRoundedRectShape} from "../utils/utils.js"
 

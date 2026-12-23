@@ -6,7 +6,9 @@ Guidance for Claude Code when working in this repository.
 
 Spatial Design System (SDS) is a library of reusable [A-Frame](https://aframe.io) components and
 primitives for AR/VR apps, published to npm as `spatial-design-system`. Plain JavaScript (ES modules),
-no TypeScript, no test framework. A-Frame is pinned to `~1.5.0` (three.js is the version bundled with it).
+no TypeScript, no test framework. A-Frame is a peer dependency (1.5 to 1.7;
+development uses 1.7). Use `import AFRAME from "aframe"` (newer versions have only the default export) and
+`AFRAME.THREE`, never `import ... from "three"`, which can be another version than the one in A-Frame.
 
 Documentation lives in a separate repository, `spatial-design-system-docs` (VitePress, published at
 https://sds.spatialhub.cz). When you change a component's props or behaviour, the docs page usually needs
@@ -31,9 +33,13 @@ e.g. use port forwarding in the Quest browser).
     (`Properties/flex-col.js`, `Properties/flex-grow.js`). `flexboxDeprecated.js` is the old version.
   - `components/game/` – game components (`walk`, `npc-walk`, `fly`, `game-view`).
   - `components/ar/` – AR placement components.
-- `primitives/` – A-Frame primitives (`AFRAME.registerPrimitive`, e.g. `a-ar-button`) that wrap a
+- `primitives/` – A-Frame primitives (registered with `utils/registerPrimitive.js` as `sds-button`
+  and under the former name `a-ar-button`) that wrap a
   component from `components/` and map HTML attributes to its props.
 - `utils/` – shared helpers (`utils.js` with `computeBbox`, `onSceneLoaded`, …; `colors.js`).
+- `scripts/ide/` – generates autocompletion data for IDEs to `ide/` (not in git, part of `npm run build`)
+  from the schemas. `docs.json` holds descriptions imported from the docs repository, refresh it with
+  `npm run ide:docs ../spatial-design-system-docs` after changes of props.
 - `lib/main.js` – entry point of the UMD build; imports all components. Add new components here.
 - `examples/` – Vite root for the dev server. `examples/index.html` is a landing page with a card per
   example; each example is a folder with `index.html` + `main.js` that builds an `<a-scene>` in JS and

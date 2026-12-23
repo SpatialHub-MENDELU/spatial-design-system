@@ -34,7 +34,7 @@ import "spatial-design-system/components/position.js";
 Use it in your A-FRAME scene:
 
 ```html
-<a-ar-button
+<sds-button
         position="0 1.6 -3"
         size="medium"
         content="Click me"
@@ -42,7 +42,7 @@ Use it in your A-FRAME scene:
         rounded=true
         outlined=true
         billboard
-></a-ar-button>
+></sds-button>
 ```
 
 
@@ -56,3 +56,16 @@ npm run dev
 ```
 
 Open [http://localhost:5173](http://localhost:5173) to see the examples landing page. From there you can navigate to each example.
+
+## Autocompletion in IDEs
+
+Elements, attributes and components are suggested including their descriptions and allowed values.
+
+- **JetBrains IDEs** (WebStorm, …) load the data from the installed package automatically.
+- **VS Code:** add this to `.vscode/settings.json` in your project:
+
+```json
+{
+  "html.customData": ["./node_modules/spatial-design-system/ide/html-custom-data.json"]
+}
+```

@@ -1,4 +1,4 @@
-import * as AFRAME from "aframe"
+import AFRAME from "aframe"
 import "aframe-troika-text";
 import { VARIANT_LIGHT_COLOR, determineHighlightedColor } from "../utils/colors";
 import { resolveTextColor } from "../utils/utils.js";
@@ -65,6 +65,9 @@ AFRAME.registerComponent("list", {
 
     _appendText(parent, value, config) {
         const el = document.createElement("a-troika-text");
+        // The list positions its items itself, the grid component (loaded by the menu)
+        // would replace the text by a plane
+        el.setAttribute("data-layout-excluded", "");
         el.setAttribute("value", value || "");
         el.setAttribute("align", config.align || "left");
         el.setAttribute("anchor", config.anchor || "left");
@@ -272,6 +275,7 @@ AFRAME.registerComponent("list", {
         items.forEach((item, index) => {
             // 2. Create Row for each item
             const row = document.createElement("a-ar-row");
+            row.setAttribute("data-layout-excluded", "");
             
             const heights = itemHeights[index];
             const itemHeight = heights.height;

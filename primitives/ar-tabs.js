@@ -1,6 +1,7 @@
 import '../components/tabs.js'
+import { registerPrimitive } from "../utils/registerPrimitive.js"
 
-AFRAME.registerPrimitive('a-ar-tabs', {
+registerPrimitive('tabs', {
     defaultComponents: {
         tabs: { },
     },

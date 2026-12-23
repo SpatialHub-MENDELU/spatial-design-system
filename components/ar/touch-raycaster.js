@@ -1,4 +1,4 @@
-import * as AFRAME from "aframe";
+import AFRAME from "aframe";
 
 // https://github.com/aframevr/aframe/issues/4372#issuecomment-1721412290
 AFRAME.registerComponent("touch-raycaster", {
