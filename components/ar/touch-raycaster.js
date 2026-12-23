@@ -38,7 +38,9 @@ AFRAME.registerComponent("touch-raycaster", {
         // nothing in the chain is marked interactive, keep the element itself.
         const target = el.closest(".clickable, .interactive") || el;
 
-        target.emit("click", { el: target });
+        // Same detail as A-Frame's cursor provides, so compound components can
+        // tell which of their parts was tapped.
+        target.emit("click", { el: target, intersection: intersect });
         break;
       }
     });

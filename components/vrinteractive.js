@@ -105,6 +105,7 @@ AFRAME.registerComponent("vr-interactive", {
       {
         source: "vr-controller",
         button: evt.type.replace("buttondown", "").replace("down", ""),
+        intersection: this.raycaster?.getIntersection(hitEl) ?? null,
       },
       true
     );

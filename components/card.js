@@ -109,11 +109,8 @@ AFRAME.registerComponent("card", {
             { depth: 0.01, bevelEnabled: false }
         );
 
-        const cardMaterial = new AFRAME.THREE.MeshBasicMaterial({ 
-            color: this.finalColor, 
-            opacity: opacityValue, 
-            transparent: true
-        })
+        const cardMaterial = new AFRAME.THREE.MeshBasicMaterial({ color: this.finalColor });
+        this._setMaterialOpacity(cardMaterial, opacityValue);
 
         this.cardMesh = new AFRAME.THREE.Mesh(cardGeometry, cardMaterial);
         group.add(this.cardMesh);
@@ -122,12 +119,11 @@ AFRAME.registerComponent("card", {
         if (this.data.outlined) {
             const borderSize = 0.02;
             const outlineShape = createRoundedRectShape(this.width + borderSize, this.height + borderSize, borderRadius + 0.01);
+            // Only the border, otherwise the outline would show through the translucent card
+            outlineShape.holes.push(cardShape);
             const outlineGeometry = new AFRAME.THREE.ShapeGeometry(outlineShape);
-            const outlineMaterial = new AFRAME.THREE.MeshBasicMaterial({
-                color: this.finalColor,
-                opacity: this.data.opacity,
-                transparent: true
-            });
+            const outlineMaterial = new AFRAME.THREE.MeshBasicMaterial({ color: this.finalColor });
+            this._setMaterialOpacity(outlineMaterial, this.data.opacity);
             const outlineMesh = new AFRAME.THREE.Mesh(outlineGeometry, outlineMaterial);
 
             this.outlineMesh = outlineMesh;
@@ -136,6 +132,36 @@ AFRAME.registerComponent("card", {
         }
 
         this.el.setObject3D('mesh', group);
+    },
+
+    // A-Frame renders transparent objects in the order of the scene graph, not by distance.
+    // A translucent card must not write to the depth buffer, otherwise it hides transparent
+    // objects (e.g. other cards and texts) that are behind it but later in the scene.
+    // An opaque card must not be marked as transparent, so that it is rendered before the
+    // translucent ones and hides everything behind it.
+    _setMaterialOpacity(material, opacity, hasAlphaTexture = false) {
+        const isTranslucent = opacity < 1;
+        material.opacity = opacity;
+        material.transparent = isTranslucent || hasAlphaTexture;
+        material.depthWrite = !isTranslucent;
+        material.needsUpdate = true;
+    },
+
+    _hasAlphaChannel(image) {
+        const size = 64;
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = size;
+        const context = canvas.getContext("2d");
+        try {
+            context.drawImage(image, 0, 0, size, size);
+            const { data } = context.getImageData(0, 0, size, size);
+            for (let i = 3; i < data.length; i += 4) {
+                if (data[i] < 255) return true;
+            }
+            return false;
+        } catch (e) {
+            return true; // Pixels are not readable, keep the texture blended
+        }
     },
 
     _clearContent() {
@@ -393,10 +419,11 @@ AFRAME.registerComponent("card", {
 
     updateCardOpacity() {
         if (this.cardMesh) {
-            this.cardMesh.material.opacity = this.data.outlined ? this.data.opacity * 0.6 : this.data.opacity;
+            const opacity = this.data.outlined ? this.data.opacity * 0.6 : this.data.opacity;
+            this._setMaterialOpacity(this.cardMesh.material, opacity, this.cardMesh.userData.hasAlphaTexture);
         }
         if (this.outlineMesh) {
-            this.outlineMesh.material.opacity = this.data.opacity;
+            this._setMaterialOpacity(this.outlineMesh.material, this.data.opacity);
         }
         const subtitle = this.el.querySelector("#subtitle");
         if (subtitle) {
@@ -453,12 +480,14 @@ AFRAME.registerComponent("card", {
                     texture.offset.set(0.5, 0.5);
                     this.cardMesh.material.map = texture;
                     // this.cardMesh.material.color.set('#ffffff');
-                    this.cardMesh.material.needsUpdate = true;
+                    this.cardMesh.userData.hasAlphaTexture = this._hasAlphaChannel(texture.image);
+                    this.updateCardOpacity();
                 }
             });
         } else {
             this.cardMesh.material.map = null;
-            this.cardMesh.material.needsUpdate = true;
+            this.cardMesh.userData.hasAlphaTexture = false;
+            this.updateCardOpacity();
             this.updateCardColor();
         }
     },

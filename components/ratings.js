@@ -23,14 +23,25 @@ AFRAME.registerComponent("ratings", {
         this.el.addEventListener('click', (evt) => {
             if (this.data.readonly) return;
 
-            // Retrieve the specific mesh that was intersected by the raycaster
-            const intersectedObject = evt.detail.intersection.object;
-            
-            // Check if the intersected object is one of the stars
-            if (intersectedObject && intersectedObject.userData.starIndex !== undefined) {
-                this.onStarClicked(intersectedObject.userData.starIndex);
-            }
+            const starIndex = this.getClickedStarIndex(evt.detail);
+            if (starIndex !== null) this.onStarClicked(starIndex);
         });
+    },
+
+    // Raycasters (mouse, touch, controllers) report the star mesh they hit, fingers
+    // only the world position of the fingertip. Returns null if no star was hit.
+    getClickedStarIndex(detail) {
+        const hitIndex = detail?.intersection?.object?.userData.starIndex;
+        if (hitIndex !== undefined) return hitIndex;
+
+        const point = detail?.intersection?.point ?? detail?.point;
+        const group = this.el.getObject3D("ratings");
+        if (!point || !group) return null;
+
+        const localX = group.worldToLocal(new AFRAME.THREE.Vector3().copy(point)).x;
+        const halfSpacing = this.outerRadius * 1.25;
+        const index = this.stars.findIndex(star => Math.abs(star.position.x - localX) <= halfSpacing);
+        return index === -1 ? null : index;
     },
 
     update(oldData) {

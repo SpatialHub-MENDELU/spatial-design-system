@@ -34,6 +34,7 @@ AFRAME.registerComponent("finger-touch", {
     touchedEl.emit("click", {
       hand: event.detail.hand,
       side: event.detail.side,
+      point: event.detail.point, // world position of the fingertip (or null)
     });
   },
 
