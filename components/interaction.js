@@ -1,6 +1,7 @@
 import AFRAME from "aframe";
 import { isObjectTrulyVisible } from "../utils/utils.js";
 import { TARGET_CLASS, findNearestComponent } from "../utils/interactionTarget.js";
+import { getSide, isConnectedController, isHand } from "../utils/trackedDevices.js";
 import { computeElementBoundingBox } from "./stretchable-utils.js";
 
 const { THREE } = AFRAME;
@@ -38,7 +39,8 @@ const TRACKING_TIMEOUT = 500;
  *
  * A click is emitted when a press ends on the element where it started. Fingers click on contact.
  * Options of single elements are in the component `clickable`, a highlight is in `hoverable`.
- * Elements with `draggable` can be moved, they emit drag-started, drag-moved and drag-ended.
+ * Elements with `draggable` can be moved, they emit drag-started, drag-moved and drag-ended. Elements
+ * with `stretchable` can be resized, they emit stretch-started, stretch-moved and stretch-ended.
  *
  * One pinch does one thing: on a corner of a `stretchable` element it stretches, elsewhere inside of
  * a `draggable` element it drags, and at a distance it clicks.
@@ -61,7 +63,7 @@ AFRAME.registerComponent("interaction", {
   init() {
     // Key: id of a pointer event, XRInputSource, or an entity of a controller or a hand
     this.pointers = new Map();
-    // Controllers and hands that are stretching something, so they must not click
+    // Hands that are grabbing something by the A-Frame component `hand-tracking-grab-controls`
     this.busyEls = new Set();
     this.boxes = new WeakMap();
     this.targets = this.el.getElementsByClassName(TARGET_CLASS);
@@ -96,9 +98,6 @@ AFRAME.registerComponent("interaction", {
       pinchstarted: this.onPinchStart,
       pinchmoved: this.onPinchMove,
       pinchended: this.onPinchEnd,
-      "stretch-started": this.onBusy,
-      "stretch-ended": this.onFree,
-      // Of the A-Frame component `hand-tracking-grab-controls`
       grabstarted: this.onBusy,
       grabended: this.onFree,
     };
@@ -128,7 +127,10 @@ AFRAME.registerComponent("interaction", {
     });
     this.updateControllers();
     this.updateHands();
-    this.pointers.forEach((pointer) => this.updateDrag(pointer));
+    this.pointers.forEach((pointer) => {
+      this.updateDrag(pointer);
+      this.updateStretch(pointer);
+    });
   },
 
   isEnabled(source) {
@@ -142,7 +144,7 @@ AFRAME.registerComponent("interaction", {
   getPointer(key, source, sourceEl = null) {
     let pointer = this.pointers.get(key);
     if (!pointer) {
-      pointer = { source, sourceEl, side: sourceEl && this.getSide(sourceEl), targetEl: null, hit: null, presses: new Map() };
+      pointer = { source, sourceEl, side: sourceEl && getSide(sourceEl), targetEl: null, hit: null, presses: new Map() };
       this.pointers.set(key, pointer);
     }
     return pointer;
@@ -153,6 +155,7 @@ AFRAME.registerComponent("interaction", {
     const pointer = this.pointers.get(key);
     if (!pointer) return;
     this.endDrag(pointer);
+    this.endStretch(pointer);
     this.cancelPresses(pointer);
     this.setTarget(pointer, null);
     this.pointers.delete(key);
@@ -195,7 +198,7 @@ AFRAME.registerComponent("interaction", {
 
   // Does something else than hovering and clicking
   isBusy(pointer) {
-    return !!pointer.drag || this.busyEls.has(pointer.sourceEl);
+    return !!pointer.drag || !!pointer.stretch || this.busyEls.has(pointer.sourceEl);
   },
 
   isDisabled(el) {
@@ -220,7 +223,7 @@ AFRAME.registerComponent("interaction", {
     return !!downEvent && Math.hypot(event.clientX - downEvent.clientX, event.clientY - downEvent.clientY) > MAX_CLICK_DRAG;
   },
 
-  emit(pointer, el, name, button) {
+  emit(pointer, el, name, button, extraDetail) {
     const hit = el === this.el ? null : pointer.hit;
     el.emit(name, {
       source: pointer.source,
@@ -229,13 +232,77 @@ AFRAME.registerComponent("interaction", {
       point: hit?.point.clone() ?? null,
       button,
       intersection: hit?.intersection ?? null,
+      ...extraDetail,
     });
   },
 
-  // Side of a controller or a hand, from the A-Frame component that tracks it
-  getSide(el) {
-    const tracked = Object.entries(el.components).find(([name, component]) => name.endsWith("-controls") && component.data?.hand);
-    return tracked?.[1].data.hand ?? null;
+  /* ---------- stretching ---------- */
+
+  // Returns false if there is no corner to take by this button (null for a pinch)
+  startStretch(pointer, button) {
+    if (this.isBusy(pointer)) return false;
+    this.updatePose(pointer);
+    const point = button === null ? this.dragPosition.clone() : pointer.hit?.point.clone();
+    const stretchable = button === null ? this.findCorner(point) : this.findCornerOfTarget(pointer, button);
+    if (!stretchable) return false;
+
+    const { el } = stretchable;
+    // Taking the element from the other hand
+    this.pointers.forEach((other) => { if (other.stretch?.el === el) this.endStretch(other); });
+    this.stopTouch(pointer);
+    stretchable.startStretch(point);
+
+    // The point is fixed to the controller, so it can move also outside of the element
+    const position = point.clone().sub(this.dragPosition).applyQuaternion(this.dragRotation.clone().invert());
+    pointer.stretch = { el, stretchable, button, position, point };
+    this.emitStretch(pointer, "stretch-started");
+    return true;
+  },
+
+  // A hand can be a little outside of the element, so it does not have to be its target
+  findCorner(point) {
+    let best = null;
+    let bestDistance = Infinity;
+    for (const el of this.targets) {
+      const distance = el.components?.stretchable?.getCornerDistance(point) ?? null;
+      if (distance === null || distance >= bestDistance || !isObjectTrulyVisible(el.object3D)) continue;
+      best = el.components.stretchable;
+      bestDistance = distance;
+    }
+    return best;
+  },
+
+  findCornerOfTarget({ targetEl, hit }, button) {
+    const stretchable = targetEl && findNearestComponent(targetEl, "stretchable");
+    if (!stretchable?.data.buttons.includes(button)) return null;
+    // A button in the corner of a panel can still be clicked
+    if (targetEl !== stretchable.el && this.isClickButton(button, targetEl)) return null;
+    return stretchable.getCornerDistance(hit.point) === null ? null : stretchable;
+  },
+
+  updateStretch(pointer) {
+    const { stretch } = pointer;
+    if (!stretch) return;
+    const { el, stretchable, point } = stretch;
+    if (!el.isConnected || el.components.stretchable !== stretchable || !stretchable.data.enabled) {
+      this.endStretch(pointer);
+      return;
+    }
+    this.updatePose(pointer);
+    point.copy(stretch.position).applyQuaternion(this.dragRotation).add(this.dragPosition);
+    if (stretchable.stretchTo(point)) this.emitStretch(pointer, "stretch-moved");
+  },
+
+  endStretch(pointer) {
+    if (!pointer.stretch) return;
+    this.emitStretch(pointer, "stretch-ended");
+    pointer.stretch = null;
+  },
+
+  emitStretch(pointer, name) {
+    const { el, button, point } = pointer.stretch;
+    pointer.hit = { el, point, intersection: null };
+    this.emit(pointer, el, name, button, { scale: el.object3D.scale.clone() });
   },
 
   /* ---------- dragging ---------- */
@@ -527,16 +594,14 @@ AFRAME.registerComponent("interaction", {
   /* ---------- controllers ---------- */
 
   isController(el) {
-    return !!el.components?.raycaster && !el.components["hand-tracking-controls"] && this.getSide(el) !== null;
+    return !!el.components?.raycaster && !isHand(el) && getSide(el) !== null;
   },
 
   updateControllers() {
     if (!this.isEnabled("controller")) return;
     this.el.querySelectorAll("[raycaster]").forEach((el) => {
       if (!this.isController(el)) return;
-      // Entities of controllers that are not connected exist too, they lie at the origin
-      const isConnected = Object.values(el.components).some((component) => component.controllerPresent);
-      if (isConnected || this.pointers.has(el)) this.updateController(this.getPointer(el, "controller", el));
+      if (isConnectedController(el) || this.pointers.has(el)) this.updateController(this.getPointer(el, "controller", el));
     });
   },
 
@@ -551,13 +616,18 @@ AFRAME.registerComponent("interaction", {
     const pointer = this.getPointer(event.target, "controller", event.target);
     this.updateController(pointer);
     const button = BUTTONS[event.type.replace(/down$/, "")];
-    if (!this.startDrag(pointer, button)) this.press(pointer, button);
+    if (!this.startStretch(pointer, button) && !this.startDrag(pointer, button)) this.press(pointer, button);
   },
 
   onButtonUp(event) {
     const pointer = this.pointers.get(event.target);
     if (!pointer) return;
     const button = BUTTONS[event.type.replace(/up$/, "")];
+    if (pointer.stretch?.button === button) {
+      this.updateStretch(pointer);
+      this.endStretch(pointer);
+      return;
+    }
     if (pointer.drag?.button === button) {
       this.updateDrag(pointer);
       this.endDrag(pointer);
@@ -572,11 +642,9 @@ AFRAME.registerComponent("interaction", {
     this.busyEls.delete(event.target);
   },
 
-  // Stretching uses the same buttons and gestures as a click
   onBusy(event) {
-    const el = event.detail.handOrController ?? event.target;
-    this.busyEls.add(el);
-    const pointer = this.pointers.get(el);
+    this.busyEls.add(event.target);
+    const pointer = this.pointers.get(event.target);
     if (pointer) this.stopTouch(pointer);
   },
 
@@ -590,7 +658,7 @@ AFRAME.registerComponent("interaction", {
   },
 
   onFree(event) {
-    this.busyEls.delete(event.detail.handOrController ?? event.target);
+    this.busyEls.delete(event.target);
   },
 
   /* ---------- hands ---------- */
@@ -661,6 +729,7 @@ AFRAME.registerComponent("interaction", {
     const pointer = this.pointers.get(event.target);
     if (pointer?.source !== "hand" || this.isBusy(pointer)) return;
     pointer.pinch = event.detail;
+    if (this.startStretch(pointer, null)) return;
     // A pinch inside of an element drags it, a pinch at a distance is a click
     if (pointer.touchedEl) this.startDrag(pointer, null);
     else this.press(pointer, null);
@@ -674,8 +743,10 @@ AFRAME.registerComponent("interaction", {
   onPinchEnd(event) {
     const pointer = this.pointers.get(event.target);
     if (pointer?.source !== "hand") return;
-    if (pointer.drag) this.endDrag(pointer);
-    else if (!pointer.isTouchPressed) this.release(pointer, null);
+    if (pointer.drag || pointer.stretch) {
+      this.endDrag(pointer);
+      this.endStretch(pointer);
+    } else if (!pointer.isTouchPressed) this.release(pointer, null);
     pointer.pinch = null;
   },
 

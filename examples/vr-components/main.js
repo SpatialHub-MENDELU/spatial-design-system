@@ -1,4 +1,4 @@
-import "../../components/controllerAttach.js";
+import "../../components/attachTo.js";
 import "../../primitives/ar-button.js";
 import "../../components/position.js";
 import "../../components/controllers.js";
@@ -101,7 +101,7 @@ scene.innerHTML = `
 <!-- Flashlight attached to left controller -->
 <a-entity
     id="flashlight"
-    controller-attach="hand: left; offset: 0 0.03 -0.08; rotation: 0 0 0;"
+    attach-to="side: left; offset: 0 0.03 -0.08; rotation: 0 0 0;"
     visible="false"
 >
     <a-entity
@@ -128,7 +128,7 @@ scene.innerHTML = `
     id="rightControllerPanel"
     geometry="primitive: plane; width: 0.25; height: 0.15"
     material="color: #2196F3; opacity: 0.8"
-    controller-attach="hand: right; offset: 0.15 0.05 -0.1; faceCamera: true"
+    attach-to="side: right; offset: 0.15 0.05 -0.1; faceCamera: true"
     class="interactive"
 >
     <a-text value="Controls" align="center" position="0 0.05 0.001" scale="0.1 0.1 0.1" color="white"></a-text>

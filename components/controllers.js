@@ -12,11 +12,7 @@ AFRAME.registerComponent("controllers", {
   },
 
   init() {
-    this.handleTriggerDown = this.handleTriggerDown.bind(this);
-    this.handleTriggerUp = this.handleTriggerUp.bind(this);
-
     this.controllerEls = [];
-    this.activeTriggerControllers = new Set();
 
     this.el.sceneEl.addEventListener("loaded", () => {
       this.setupControllers();
@@ -25,33 +21,6 @@ AFRAME.registerComponent("controllers", {
     if (!AFRAME.components["raycaster-cursor"]) {
       this.registerRaycasterCursor();
     }
-  },
-
-  tick() {
-    // Emit generic controller-move events for all controllers
-    this.controllerEls.forEach((controller) => {
-      const raycaster = controller.components.raycaster;
-      if (!raycaster) return;
-
-      const intersections = raycaster.intersections || [];
-      let pointWorld = null;
-
-      // Get the intersection point
-      if (intersections.length > 0) {
-        pointWorld = intersections[0].point;
-      }
-
-      // Emit generic controller-move event
-      document.dispatchEvent(
-        new CustomEvent("controller-move", {
-          detail: {
-            controller: controller,
-            intersectionPoint: pointWorld,
-            controllerId: controller.id,
-          },
-        })
-      );
-    });
   },
 
   setupControllers() {
@@ -97,9 +66,6 @@ AFRAME.registerComponent("controllers", {
       objects: ".interactive, .clickable",
     });
 
-    controller.addEventListener("triggerdown", this.handleTriggerDown);
-    controller.addEventListener("triggerup", this.handleTriggerUp);
-
     const cursor = document.createElement("a-sphere");
     cursor.setAttribute("radius", this.data.cursorSize);
     cursor.setAttribute("material", {
@@ -117,50 +83,6 @@ AFRAME.registerComponent("controllers", {
     controller.appendChild(cursor);
 
     return controller;
-  },
-
-  handleTriggerDown(evt) {
-    const controller = evt.target;
-    const raycaster = controller.components.raycaster;
-
-    const intersections = raycaster.intersections || [];
-    const hitPoint = intersections.length > 0 ? intersections[0].point : null;
-
-    // Track active trigger controllers
-    this.activeTriggerControllers.add(controller);
-
-    // Emit generic controller-triggerdown event
-    document.dispatchEvent(
-      new CustomEvent("controller-triggerdown", {
-        detail: {
-          controller: controller,
-          intersectionPoint: hitPoint,
-          controllerId: controller.id,
-        },
-      })
-    );
-  },
-
-  handleTriggerUp(evt) {
-    const controller = evt.target;
-    const raycaster = controller.components.raycaster;
-
-    const intersections = raycaster.intersections || [];
-    const hitPoint = intersections.length > 0 ? intersections[0].point : null;
-
-    // Remove from active trigger controllers
-    this.activeTriggerControllers.delete(controller);
-
-    // Emit generic controller-triggerup event
-    document.dispatchEvent(
-      new CustomEvent("controller-triggerup", {
-        detail: {
-          controller: controller,
-          intersectionPoint: hitPoint,
-          controllerId: controller.id,
-        },
-      })
-    );
   },
 
   update(oldData) {
@@ -187,9 +109,6 @@ AFRAME.registerComponent("controllers", {
 
   remove() {
     this.controllerEls.forEach((controller) => {
-      controller.removeEventListener("triggerdown", this.handleTriggerDown);
-      controller.removeEventListener("triggerup", this.handleTriggerUp);
-
       if (controller.parentNode) {
         controller.parentNode.removeChild(controller);
       }

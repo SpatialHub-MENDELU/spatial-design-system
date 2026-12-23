@@ -1,5 +1,4 @@
 import AFRAME from "aframe";
-import { getPinchMidpointWorld } from "../stretchable-utils.js";
 import { jointIndices } from "./hands-utils.js";
 import { appendTo } from "../../utils/utils.js";
 
@@ -17,9 +16,6 @@ AFRAME.registerComponent("hands", {
     // Store pointing state to avoid unnecessary attribute updates
     this.pointingStateByHand = new Map();
 
-    this.handlePinchStarted = this.handlePinchStarted.bind(this);
-    this.handlePinchEnded = this.handlePinchEnded.bind(this);
-    this.handlePinchMoved = this.handlePinchMoved.bind(this);
 
     this.el.sceneEl.addEventListener("loaded", () => {
       this.setupHands();
@@ -55,59 +51,7 @@ AFRAME.registerComponent("hands", {
     );
     handEl.setAttribute("pointing", false);
 
-    handEl.addEventListener("pinchstarted", this.handlePinchStarted);
-    handEl.addEventListener("pinchended", this.handlePinchEnded);
-    handEl.addEventListener("pinchmoved", this.handlePinchMoved);
-
     return handEl;
-  },
-
-  handlePinchStarted(evt) {
-    const handEl = evt.currentTarget;
-    const pinchPointWorld = getPinchMidpointWorld(handEl);
-    if (!pinchPointWorld) return;
-
-    // Emit generic hand-pinch-started event
-    document.dispatchEvent(
-      new CustomEvent("hand-pinch-started", {
-        detail: {
-          hand: handEl,
-          pinchPointWorld: pinchPointWorld,
-          handId: handEl.id,
-        },
-      })
-    );
-  },
-
-  handlePinchEnded(evt) {
-    const handEl = evt.currentTarget;
-
-    // Emit generic hand-pinch-ended event
-    document.dispatchEvent(
-      new CustomEvent("hand-pinch-ended", {
-        detail: {
-          hand: handEl,
-          handId: handEl.id,
-        },
-      })
-    );
-  },
-
-  handlePinchMoved(evt) {
-    const handEl = evt.currentTarget;
-    const pinchPointWorld = getPinchMidpointWorld(handEl);
-    if (!pinchPointWorld) return;
-
-    // Emit generic hand-pinch-moved event
-    document.dispatchEvent(
-      new CustomEvent("hand-pinch-moved", {
-        detail: {
-          hand: handEl,
-          pinchPointWorld: pinchPointWorld,
-          handId: handEl.id,
-        },
-      })
-    );
   },
 
   // To make the click work, we need to check, whether the tip is pointing at the object and if the position is within the object's bounds
@@ -224,6 +168,7 @@ AFRAME.registerComponent("hands", {
   },
 
   remove() {
+    this.handsEls.forEach((handEl) => handEl.remove());
     this.handsEls = [];
     if (this.pointingStateByHand) {
       this.pointingStateByHand.clear();

@@ -65,6 +65,11 @@ export function simulateDevices(scene) {
             this.detail = { position: this.controls.indexTipPosition.clone(), wristRotation: rotation.clone() };
             if (isTicked) tick();
         },
+        moveWrist(point, rotation = new THREE.Quaternion()) {
+            this.controls.hasPoses = true;
+            const inHand = this.el.object3D.worldToLocal(point.clone());
+            new THREE.Matrix4().compose(inHand, rotation, new THREE.Vector3(1, 1, 1)).toArray(this.controls.jointPoses, 0);
+        },
         // started, moved or ended, as A-Frame emits it
         pinch(state) { this.el.emit(`pinch${state}`, this.detail); },
     };
@@ -139,6 +144,7 @@ export function simulateDevices(scene) {
             hand.el.setAttribute("tracked-controls", "hand: right; handTrackingEnabled: true");
             hand.el.components["tracked-controls"].controller = handSource;
             controller().components["meta-touch-controls"].controllerPresent = name === "controller";
+            if (name === "controller") controller().setAttribute("tracked-controls", "hand: right");
             Object.defineProperty(scene, "frame", { configurable: true, get: () => frame, set() {} });
         }
         await callback(device);
@@ -149,6 +155,7 @@ export function simulateDevices(scene) {
             rays.clear();
             aimController(AWAY);
             controller().components["meta-touch-controls"].controllerPresent = false;
+            controller().removeAttribute("tracked-controls");
             delete scene.frame;
             withFakeSession(false);
         }
