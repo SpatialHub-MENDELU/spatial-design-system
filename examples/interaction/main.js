@@ -2,7 +2,10 @@
 // mouse, touchscreen, touchscreen in an AR session, controller, pointing finger and pinching hand.
 // Elements can be tried also manually, on a computer, a phone or a headset.
 import AFRAME from "aframe";
+import { simulateDevices } from "./devices.js";
 import "../../components/interaction.js";
+import "../../components/clickable.js";
+import "../../components/hoverable.js";
 import "../../components/autoXr.js";
 import "../../components/controllers.js";
 import "../../components/ar/hands.js";
@@ -62,140 +65,12 @@ scene.innerHTML = `
   <a-sky color="#dde3ea"></a-sky>`;
 document.getElementById("app").appendChild(scene);
 
-/* ---------- simulated devices ---------- */
-
 const get = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const results = [];
 const check = (label, condition, detail = "") => results.push({ label: !condition && detail ? `${label}: ${detail}` : label, ok: !!condition });
-const AWAY = new THREE.Vector3(0.4, 2.75, -2);
 
-function centerOf(el, offsetX = 0) {
-    el.object3D.updateWorldMatrix(true, true);
-    // The keyboard belongs to the textbox too, but it lies below it
-    const box = new THREE.Box3().setFromObject(el.getObject3D("border") ?? el.object3D);
-    const center = box.getCenter(new THREE.Vector3());
-    return new THREE.Vector3(center.x + offsetX, center.y, box.max.z);
-}
-
-const toScreen = (point) => {
-    const p = point.clone().project(scene.camera);
-    const bounds = scene.canvas.getBoundingClientRect();
-    return { clientX: bounds.left + ((p.x + 1) / 2) * bounds.width, clientY: bounds.top + ((1 - p.y) / 2) * bounds.height };
-};
-const pointerEvent = (type, point, pointerType) => scene.canvas.dispatchEvent(new PointerEvent(type, {
-    ...toScreen(point), pointerType, pointerId: pointerType === "touch" ? 7 : 1, button: type === "pointermove" ? -1 : 0, bubbles: true,
-}));
-
-// An XR session with only what the components read
-const session = Object.assign(new EventTarget(), { inputSources: [], requestReferenceSpace: async () => ({}) });
-function withFakeSession(isActive) {
-    if (isActive) {
-        scene.xrSession = session;
-        scene.emit("enter-vr");
-    } else {
-        delete scene.xrSession;
-        scene.emit("exit-vr");
-    }
-}
-// Input sources point from `position` along -z. The rig is not at the origin, as in an app.
-const rays = new Map();
-const frame = {
-    getPose: (space) => rays.has(space) ? { transform: { position: rays.get(space), orientation: new THREE.Quaternion() } } : null,
-};
-const inRig = (point) => get("rig").object3D.worldToLocal(point.clone());
-function aimSource(space, point) {
-    rays.set(space, inRig(point.clone().add(new THREE.Vector3(0, 0, 1))));
-}
-
-const screenSource = { targetRayMode: "screen", targetRaySpace: "screen" };
-const handSource = { targetRayMode: "tracked-pointer", targetRaySpace: "hand", hand: new Map() };
-
-// The tested hand is driven by hand: A-Frame gets no poses, so it does not overwrite these
-const hand = { get el() { return get("right"); }, get controls() { return this.el.components["hand-tracking-controls"]; } };
-function setFinger(point, isPointing = true) {
-    hand.controls.hasPoses = true;
-    hand.el.object3D.updateWorldMatrix(true, false);
-    hand.controls.indexTipPosition.copy(hand.el.object3D.worldToLocal(point.clone()));
-    hand.el.setAttribute("pointing", isPointing);
-}
-const tick = () => scene.components.interaction.tick(performance.now());
-const controller = () => get("rightHand");
-function aimController(point) {
-    const el = controller();
-    // The raycaster of a controller points slightly down: "0 -0.4 -1"
-    el.object3D.position.copy(inRig(point.clone().add(new THREE.Vector3(0, 0.4, 1))));
-    el.object3D.rotation.set(0, 0, 0);
-    el.object3D.updateWorldMatrix(true, true);
-    // A paused raycaster does not notice new elements
-    el.components.raycaster.setDirty();
-    el.components.raycaster.checkIntersections();
-}
-
-// Each device: move to a point, press, release
-const DEVICES = {
-    mouse: {
-        source: "mouse", side: null, button: null,
-        move: (point) => { pointerEvent("pointermove", point, "mouse"); tick(); },
-        down: (point) => pointerEvent("pointerdown", point, "mouse"),
-        up: (point) => pointerEvent("pointerup", point, "mouse"),
-    },
-    touchscreen: {
-        source: "touch", side: null, button: null,
-        move: (point) => { pointerEvent("pointermove", point, "touch"); tick(); },
-        down: (point) => pointerEvent("pointerdown", point, "touch"),
-        up: (point) => pointerEvent("pointerup", point, "touch"),
-    },
-    "touchscreen in AR": {
-        source: "touch", side: null, button: null, isXR: true,
-        move: (point) => { aimSource("screen", point); tick(); },
-        down: (point) => { aimSource("screen", point); session.dispatchEvent(Object.assign(new Event("selectstart"), { inputSource: screenSource, frame })); },
-        up: (point) => { aimSource("screen", point); session.dispatchEvent(Object.assign(new Event("selectend"), { inputSource: screenSource, frame })); },
-    },
-    controller: {
-        source: "controller", side: "right", button: "trigger", isXR: true,
-        move: (point) => { aimController(point); tick(); },
-        down: () => controller().emit("triggerdown"),
-        up: () => controller().emit("triggerup"),
-    },
-    "pinching hand": {
-        source: "hand", side: "right", button: null, isXR: true,
-        move: (point) => { setFinger(AWAY, false); aimSource("hand", point); tick(); },
-        down: () => hand.el.emit("pinchstarted", { position: new THREE.Vector3(), wristRotation: new THREE.Quaternion() }),
-        up: () => hand.el.emit("pinchended", {}),
-    },
-    finger: {
-        source: "hand", side: "right", button: null, isXR: true,
-        move: (point) => { setFinger(point.clone().add(new THREE.Vector3(0, 0, 0.2))); tick(); },
-        down: (point) => { setFinger(point.clone().add(new THREE.Vector3(0, 0, 0.005))); tick(); },
-        up: (point) => { setFinger(point.clone().add(new THREE.Vector3(0, 0, 0.2))); tick(); },
-    },
-};
-
-function click(device, point) {
-    device.move(point);
-    device.down(point);
-    device.up(point);
-}
-async function useDevice(name, callback) {
-    const device = DEVICES[name];
-    if (device.isXR) {
-        withFakeSession(true);
-        hand.el.setAttribute("tracked-controls", "hand: right; handTrackingEnabled: true");
-        hand.el.components["tracked-controls"].controller = handSource;
-        Object.defineProperty(scene, "frame", { configurable: true, get: () => frame, set() {} });
-    }
-    await callback(device);
-    device.move(AWAY);
-    if (device.isXR) {
-        hand.controls.hasPoses = false;
-        hand.el.removeAttribute("tracked-controls");
-        rays.clear();
-        aimController(AWAY);
-        delete scene.frame;
-        withFakeSession(false);
-    }
-}
+const { DEVICES, AWAY, centerOf, click, controller, emitPointer, hand, setFinger, tick, useDevice } = simulateDevices(scene);
 
 const NAMES = ["hover-started", "hover-ended", "press-started", "press-ended", "click"];
 const log = [];
@@ -404,8 +279,8 @@ async function runChecks() {
     scene.removeAttribute("interaction");
     check("removing the component ends the hover", logged() === "hover-started box, hover-ended box", logged());
     log.length = 0;
-    pointerEvent("pointerdown", box, "mouse");
-    pointerEvent("pointerup", box, "mouse");
+    emitPointer("pointerdown", box, "mouse");
+    emitPointer("pointerup", box, "mouse");
     check("nothing is emitted after the component is removed", log.length === 0, logged());
 
     scene.setAttribute("interaction", "");

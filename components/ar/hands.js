@@ -15,19 +15,12 @@ AFRAME.registerComponent("hands", {
   init() {
     this.handsEls = [];
 
-    this.hoverByHand = new Map();
-
-    // Finger touch helpers
-    this.prevTipWorldPosByHand = new Map();
-
     // Store pointing state to avoid unnecessary attribute updates
     this.pointingStateByHand = new Map();
 
     this.handlePinchStarted = this.handlePinchStarted.bind(this);
     this.handlePinchEnded = this.handlePinchEnded.bind(this);
     this.handlePinchMoved = this.handlePinchMoved.bind(this);
-    this.handleCollisionStarted = this.handleCollisionStarted.bind(this);
-    this.handleCollisionEnded = this.handleCollisionEnded.bind(this);
 
     this.el.sceneEl.addEventListener("loaded", () => {
       this.setupHands();
@@ -70,8 +63,6 @@ AFRAME.registerComponent("hands", {
     handEl.addEventListener("pinchstarted", this.handlePinchStarted);
     handEl.addEventListener("pinchended", this.handlePinchEnded);
     handEl.addEventListener("pinchmoved", this.handlePinchMoved);
-    handEl.addEventListener("obbcollisionstarted", this.handleCollisionStarted);
-    handEl.addEventListener("obbcollisionended", this.handleCollisionEnded);
 
     return handEl;
   },
@@ -122,44 +113,6 @@ AFRAME.registerComponent("hands", {
         },
       })
     );
-  },
-
-  // Detects collision between hands and objects
-  handleCollisionStarted(evt) {
-    const targetEl = evt.detail.withEl;
-    const handEl = evt.target;
-
-    this.hoverByHand.set(handEl, targetEl);
-
-    targetEl.emit("hand-hover-started", {
-      hand: handEl,
-      side: handEl.id,
-      point: this.getTouchPointWorld(handEl, evt.detail.trackedObject3D),
-    });
-  },
-
-  handleCollisionEnded(evt) {
-    const targetEl = evt.detail.withEl;
-    const handEl = evt.target;
-
-    if (this.hoverByHand.get(handEl) === targetEl)
-      this.hoverByHand.delete(handEl);
-
-    targetEl.emit("hand-hover-ended", {
-      hand: handEl,
-      side: handEl.id,
-      point: this.getTouchPointWorld(handEl, evt.detail.trackedObject3D),
-    });
-  },
-
-  // World position of the fingertip that collided, so receivers can tell which
-  // part of a compound element was touched. `obbcollisionended` does not carry
-  // `trackedObject3D`, so fall back to the collider's own tracked object.
-  getTouchPointWorld(handEl, trackedObject3D) {
-    const object3D =
-      trackedObject3D || handEl.components["obb-collider"]?.trackedObject3D;
-
-    return object3D ? object3D.getWorldPosition(new THREE.Vector3()) : null;
   },
 
   // To make the click work, we need to check, whether the tip is pointing at the object and if the position is within the object's bounds

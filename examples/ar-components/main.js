@@ -2,12 +2,12 @@ import "../../primitives/ar-button.js";
 import "../../primitives/ar-checkbox.js";
 import "../../components/position.js";
 import "../../components/autoXr.js";
-import "../../components/ar/touch-raycaster.js"
+import "../../components/interaction.js"
 
 const app = document.getElementById("app");
 
 app.innerHTML = `
-<a-scene auto-xr="autoEnter: false;" touch-raycaster>
+<a-scene auto-xr="autoEnter: false;" interaction>
 <sds-button
     position="0 1.6 -3"
     size="medium"

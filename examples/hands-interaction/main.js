@@ -4,11 +4,12 @@ import AFRAME from "aframe";
 import "../../components/autoXr.js";
 import "../../components/ar/hands.js";
 import "../../primitives/ar-button.js";
-import "../../components/finger-touch.js";
+import "../../components/interaction.js";
+import "../../components/clickable.js";
 import "../../primitives/ar-button.js";
 import "../../components/controllers.js";
 import "../../components/stretchable.js";
-import "../../components/hands-hoverable.js";
+import "../../components/hoverable.js";
 
 const animals = [
   {
@@ -99,7 +100,7 @@ function spawnAnimal() {
 function disableAddAnimalButton() {
   const btn = document.querySelector("#addAnimalButton");
   if (btn) {
-    btn.removeAttribute("finger-touch");
+    btn.setAttribute("clickable", "enabled", false);
     btn.setAttribute("opacity", "0.5");
   }
 }
@@ -397,7 +398,6 @@ function showInstructionPanel() {
   continueButton.setAttribute("position", "0 -1 0.1");
   continueButton.setAttribute("size", "small");
   continueButton.setAttribute("content", "Continue");
-  continueButton.setAttribute("finger-touch", "");
   instructionPanel.appendChild(continueButton);
 
   scene.appendChild(instructionPanel);
@@ -425,7 +425,7 @@ function hideScene() {
 }
 
 document.querySelector("#app").innerHTML = `
-<a-scene auto-xr="autoEnter: true;">
+<a-scene auto-xr="autoEnter: true;" interaction>
     <a-assets>
         <a-asset-item id="cat" src="./models/Kitten.glb"></a-asset-item>
         <a-asset-item id="fish" src="./models/Blowfish.glb"></a-asset-item>
@@ -465,9 +465,9 @@ document.querySelector("#app").innerHTML = `
           class="animal"></a-entity>
 
     <a-entity position="-0 1.5 -0.7">
-        <sds-button id="submitButton" position="-0.8 0 0" size="small" content="Submit" finger-touch opacity="0.5"></sds-button>
-        <sds-button id="addAnimalButton" position="0 0 0" size="small" content="Add animal" finger-touch></sds-button>
-        <sds-button id="helpButton" position="0.8 0 0" size="small" content="Help" primary="rgb(162, 162, 162)" finger-touch></sds-button>
+        <sds-button id="submitButton" position="-0.8 0 0" size="small" content="Submit" clickable opacity="0.5"></sds-button>
+        <sds-button id="addAnimalButton" position="0 0 0" size="small" content="Add animal" clickable></sds-button>
+        <sds-button id="helpButton" position="0.8 0 0" size="small" content="Help" primary="rgb(162, 162, 162)" clickable></sds-button>
     </a-entity>
 
     <a-entity id="helpPanel" visible="false" position="0 2 -1.5">
@@ -476,16 +476,16 @@ document.querySelector("#app").innerHTML = `
         <a-text value="1. Click 'Add animal' to spawn an animal and place it in the correct box\n2. To move objects, pinch them with your fingers in the middle of the object\n3. To stretch objects, pinch them with your fingers at the edges of the object\n4. Make sure animals are touching the ground\n5. Submit and get results when done!" align="center" position="0 0.1 0.1" scale="0.12 0.12 0.12" color="black" width="8" wrap-count="30"></a-text>
     </a-entity>
 
-    <a-box data-box-for="fish" position="-0.8 1.2 0.8" depth="0.2" height="0.2" width="0.2" material="color: rgb(120, 231, 241)" opacity="0.5" grabbable stretchable="mode: scale" hands-hoverable></a-box>
-    <a-box data-box-for="whale" position="-1 1 0.8" depth="0.7" height="0.4" width="0.4" material="color: rgb(39, 57, 224)" opacity="0.5" grabbable stretchable hands-hoverable></a-box>
-    <a-box data-box-for="cat" position="1 0.8 1" depth="0.1" height="0.6" width="0.2" material="src: #carpet" grabbable stretchable="dimensionAxes: x, y" hands-hoverable></a-box>
-    <a-box data-box-for="cat" position="1 1.2 1" depth="0.3" height="0.03" width="0.3" material="src: #carpet" grabbable stretchable="dimensionAxes: x, z" hands-hoverable></a-box>
-    <a-box data-box-for="dog" position="1 0.8 0.5" depth="0.4" height="0.4" width="0.4" material="src: #textile" grabbable stretchable hands-hoverable></a-box>
-    <a-box data-box-for="dog" position="1 0.9 0.7" depth="0.4" height="0.4" width="0.4" material="src: #textile" grabbable stretchable hands-hoverable></a-box>
-    <a-box data-box-for="rabbit" position="-0.7 1.1 0.2" depth="0.2" height="0.025" width="0.2" material="src: #grass" grabbable stretchable="dimensionAxes: x, z" hands-hoverable></a-box>
-    <a-box data-box-for="pig" position="-0.7 1 0.2" depth="0.3" height="0.025" width="0.3" material="src: #roof" grabbable stretchable="dimensionAxes: x, z" hands-hoverable></a-box>
-    <a-box data-box-for="pig" position="-0.7 0.9 0.2" depth="0.3" height="0.025" width="0.3" material="src: #roof" grabbable stretchable="dimensionAxes: x, z" hands-hoverable></a-box>
-    <a-box data-box-for="pig" position="-0.7 0.8 0.2" depth="0.3" height="0.05" width="0.3" material="src: #wood" grabbable stretchable="dimensionAxes: x, z" hands-hoverable></a-box>
+    <a-box data-box-for="fish" position="-0.8 1.2 0.8" depth="0.2" height="0.2" width="0.2" material="color: rgb(120, 231, 241)" opacity="0.5" grabbable stretchable="mode: scale" hoverable></a-box>
+    <a-box data-box-for="whale" position="-1 1 0.8" depth="0.7" height="0.4" width="0.4" material="color: rgb(39, 57, 224)" opacity="0.5" grabbable stretchable hoverable></a-box>
+    <a-box data-box-for="cat" position="1 0.8 1" depth="0.1" height="0.6" width="0.2" material="src: #carpet" grabbable stretchable="dimensionAxes: x, y" hoverable></a-box>
+    <a-box data-box-for="cat" position="1 1.2 1" depth="0.3" height="0.03" width="0.3" material="src: #carpet" grabbable stretchable="dimensionAxes: x, z" hoverable></a-box>
+    <a-box data-box-for="dog" position="1 0.8 0.5" depth="0.4" height="0.4" width="0.4" material="src: #textile" grabbable stretchable hoverable></a-box>
+    <a-box data-box-for="dog" position="1 0.9 0.7" depth="0.4" height="0.4" width="0.4" material="src: #textile" grabbable stretchable hoverable></a-box>
+    <a-box data-box-for="rabbit" position="-0.7 1.1 0.2" depth="0.2" height="0.025" width="0.2" material="src: #grass" grabbable stretchable="dimensionAxes: x, z" hoverable></a-box>
+    <a-box data-box-for="pig" position="-0.7 1 0.2" depth="0.3" height="0.025" width="0.3" material="src: #roof" grabbable stretchable="dimensionAxes: x, z" hoverable></a-box>
+    <a-box data-box-for="pig" position="-0.7 0.9 0.2" depth="0.3" height="0.025" width="0.3" material="src: #roof" grabbable stretchable="dimensionAxes: x, z" hoverable></a-box>
+    <a-box data-box-for="pig" position="-0.7 0.8 0.2" depth="0.3" height="0.05" width="0.3" material="src: #wood" grabbable stretchable="dimensionAxes: x, z" hoverable></a-box>
 
     </a-entity>
 

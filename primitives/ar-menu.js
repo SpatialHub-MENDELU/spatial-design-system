@@ -15,7 +15,7 @@ registerPrimitive('menu', {
     position: 'geometry.position',
     color: 'menu.color',
     activecolor: 'menu.activecolor',
-    clickable: 'menu.clickable',
+    showselection: 'menu.showselection',
     items: 'menu.items',
     layout: 'menu.layout',
     gridcolumns: 'menu.gridcolumns',

@@ -12,7 +12,8 @@ AFRAME.registerComponent("menu", {
         menuopacity: { type: "number", default: 1 },
         color: {type: "string", default: PRIMARY_COLOR_DARK},
         activecolor: {type: "string", default: ""},
-        clickable: {type: "boolean", default: true},
+        // False: clicking an item only emits `select`, without a highlight or a selection
+        showselection: {type: "boolean", default: true},
         layout: { type: "string", default: "grid" },
         gridcolumns: { type: "number", default: 2 },
         logoicon: { type: "string", default: "" },
@@ -207,7 +208,7 @@ AFRAME.registerComponent("menu", {
                 case 'selectionmode':
                     this.resetSelection();
                     break;
-                case 'clickable': // No visual change, handled in event listener
+                case 'showselection': // No visual change, handled in event listener
                     break;
                 default:
                     break;
@@ -410,7 +411,7 @@ AFRAME.registerComponent("menu", {
     },
 
     onItemClick(index) {
-        if (!this.data.clickable) {
+        if (!this.data.showselection) {
             // No visual feedback, but the click is still reported.
             this._emitSelectionEvent('select', index);
             return;

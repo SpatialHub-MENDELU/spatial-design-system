@@ -148,16 +148,16 @@ async function runChecks() {
     check("multiple: clicking a selected item emits deselect", ev.length === 1 && ev[0].name === "deselect");
     check("multiple: the other item stays highlighted", !isHighlighted("multiple", 0) && isHighlighted("multiple", 2));
 
-    // --- reset-selection and clickable=false ---
+    // --- reset-selection and showselection=false ---
     document.getElementById("multiple").emit("reset-selection");
     check("reset-selection clears highlights", !highlighted("multiple").some(Boolean));
     // Primitive attributes are mapped to the component asynchronously
-    document.getElementById("multiple").setAttribute("clickable", false);
+    document.getElementById("multiple").setAttribute("showselection", false);
     await wait(50);
     click("multiple", 1);
     ev = take();
-    check("clickable=false: still emits select, no highlight", ev.length === 1 && ev[0].name === "select" && !isHighlighted("multiple", 1));
-    document.getElementById("multiple").setAttribute("clickable", true);
+    check("showselection=false: still emits select, no highlight", ev.length === 1 && ev[0].name === "select" && !isHighlighted("multiple", 1));
+    document.getElementById("multiple").setAttribute("showselection", true);
 
     // --- switching mode at runtime resets the selection ---
     click("single", 3);

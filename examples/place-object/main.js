@@ -1,4 +1,5 @@
 import "../../primitives/ar-button.js";
+import "../../components/interaction.js";
 import "../../components/ar/place-object.js";
 import "../../components/ar/place-object-manager.js";
 import "../../primitives/ar-menu.js";
@@ -7,7 +8,7 @@ import 'aframe-extras';
 document.querySelector("#app").innerHTML = `
 <a-scene     
     id="scene"
-    touch-raycaster
+    interaction
     place-object-manager="
         maxObjects: 10;
     "

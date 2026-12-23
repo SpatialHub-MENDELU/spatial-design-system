@@ -1,6 +1,5 @@
 import AFRAME from "aframe";
 import { findNearestStretchableCorner } from "./stretchable-utils.js";
-import "../components/vrinteractive.js";
 
 const { THREE } = AFRAME;
 

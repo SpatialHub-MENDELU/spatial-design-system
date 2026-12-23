@@ -14,20 +14,6 @@ AFRAME.registerComponent("controllers", {
   init() {
     this.handleTriggerDown = this.handleTriggerDown.bind(this);
     this.handleTriggerUp = this.handleTriggerUp.bind(this);
-    this.handleGripDown = this.handleGripDown.bind(this);
-    this.handleGripUp = this.handleGripUp.bind(this);
-    this.handleAButtonDown = this.handleAButtonDown.bind(this);
-    this.handleAButtonUp = this.handleAButtonUp.bind(this);
-    this.handleBButtonDown = this.handleBButtonDown.bind(this);
-    this.handleBButtonUp = this.handleBButtonUp.bind(this);
-    this.handleXButtonDown = this.handleXButtonDown.bind(this);
-    this.handleXButtonUp = this.handleXButtonUp.bind(this);
-    this.handleYButtonDown = this.handleYButtonDown.bind(this);
-    this.handleYButtonUp = this.handleYButtonUp.bind(this);
-    this.handleMenuDown = this.handleMenuDown.bind(this);
-    this.handleMenuUp = this.handleMenuUp.bind(this);
-    this.handleTrackpadDown = this.handleTrackpadDown.bind(this);
-    this.handleTrackpadUp = this.handleTrackpadUp.bind(this);
 
     this.controllerEls = [];
     this.activeTriggerControllers = new Set();
@@ -113,20 +99,6 @@ AFRAME.registerComponent("controllers", {
 
     controller.addEventListener("triggerdown", this.handleTriggerDown);
     controller.addEventListener("triggerup", this.handleTriggerUp);
-    controller.addEventListener("gripdown", this.handleGripDown);
-    controller.addEventListener("gripup", this.handleGripUp);
-    controller.addEventListener("abuttondown", this.handleAButtonDown);
-    controller.addEventListener("abuttonup", this.handleAButtonUp);
-    controller.addEventListener("bbuttondown", this.handleBButtonDown);
-    controller.addEventListener("bbuttonup", this.handleBButtonUp);
-    controller.addEventListener("xbuttondown", this.handleXButtonDown);
-    controller.addEventListener("xbuttonup", this.handleXButtonUp);
-    controller.addEventListener("ybuttondown", this.handleYButtonDown);
-    controller.addEventListener("ybuttonup", this.handleYButtonUp);
-    controller.addEventListener("menudown", this.handleMenuDown);
-    controller.addEventListener("menuup", this.handleMenuUp);
-    controller.addEventListener("trackpaddown", this.handleTrackpadDown);
-    controller.addEventListener("trackpadup", this.handleTrackpadUp);
 
     const cursor = document.createElement("a-sphere");
     cursor.setAttribute("radius", this.data.cursorSize);
@@ -167,11 +139,6 @@ AFRAME.registerComponent("controllers", {
         },
       })
     );
-
-    // Fallback: forward event to intersected element
-    if (raycaster && raycaster.intersectedEls.length > 0) {
-      raycaster.intersectedEls[0].emit("triggerdown");
-    }
   },
 
   handleTriggerUp(evt) {
@@ -194,135 +161,6 @@ AFRAME.registerComponent("controllers", {
         },
       })
     );
-
-    if (raycaster && raycaster.intersectedEls.length > 0) {
-      raycaster.intersectedEls[0].emit("triggerup");
-    }
-  },
-
-  handleGripDown(evt) {
-    const controller = evt.target;
-    const raycaster = controller.components.raycaster;
-
-    if (raycaster && raycaster.intersectedEls.length > 0) {
-      raycaster.intersectedEls[0].emit("gripdown");
-    }
-  },
-
-  handleGripUp(evt) {
-    const controller = evt.target;
-    const raycaster = controller.components.raycaster;
-
-    if (raycaster && raycaster.intersectedEls.length > 0) {
-      raycaster.intersectedEls[0].emit("gripup");
-    }
-  },
-
-  handleAButtonDown(evt) {
-    const controller = evt.target;
-    const raycaster = controller.components.raycaster;
-
-    if (raycaster && raycaster.intersectedEls.length > 0) {
-      raycaster.intersectedEls[0].emit("abuttondown");
-    }
-  },
-
-  handleAButtonUp(evt) {
-    const controller = evt.target;
-    const raycaster = controller.components.raycaster;
-
-    if (raycaster && raycaster.intersectedEls.length > 0) {
-      raycaster.intersectedEls[0].emit("abuttonup");
-    }
-  },
-
-  handleBButtonDown(evt) {
-    const controller = evt.target;
-    const raycaster = controller.components.raycaster;
-
-    if (raycaster && raycaster.intersectedEls.length > 0) {
-      raycaster.intersectedEls[0].emit("bbuttondown");
-    }
-  },
-
-  handleBButtonUp(evt) {
-    const controller = evt.target;
-    const raycaster = controller.components.raycaster;
-
-    if (raycaster && raycaster.intersectedEls.length > 0) {
-      raycaster.intersectedEls[0].emit("bbuttonup");
-    }
-  },
-
-  handleXButtonDown(evt) {
-    const controller = evt.target;
-    const raycaster = controller.components.raycaster;
-
-    if (raycaster && raycaster.intersectedEls.length > 0) {
-      raycaster.intersectedEls[0].emit("xbuttondown");
-    }
-  },
-
-  handleXButtonUp(evt) {
-    const controller = evt.target;
-    const raycaster = controller.components.raycaster;
-
-    if (raycaster && raycaster.intersectedEls.length > 0) {
-      raycaster.intersectedEls[0].emit("xbuttonup");
-    }
-  },
-
-  handleYButtonDown(evt) {
-    const controller = evt.target;
-    const raycaster = controller.components.raycaster;
-
-    if (raycaster && raycaster.intersectedEls.length > 0) {
-      raycaster.intersectedEls[0].emit("ybuttondown");
-    }
-  },
-
-  handleYButtonUp(evt) {
-    const controller = evt.target;
-    const raycaster = controller.components.raycaster;
-
-    if (raycaster && raycaster.intersectedEls.length > 0) {
-      raycaster.intersectedEls[0].emit("ybuttonup");
-    }
-  },
-  handleMenuDown(evt) {
-    const controller = evt.target;
-    const raycaster = controller.components.raycaster;
-
-    if (raycaster && raycaster.intersectedEls.length > 0) {
-      raycaster.intersectedEls[0].emit("menudown");
-    }
-  },
-
-  handleMenuUp(evt) {
-    const controller = evt.target;
-    const raycaster = controller.components.raycaster;
-
-    if (raycaster && raycaster.intersectedEls.length > 0) {
-      raycaster.intersectedEls[0].emit("menuup");
-    }
-  },
-
-  handleTrackpadDown(evt) {
-    const controller = evt.target;
-    const raycaster = controller.components.raycaster;
-
-    if (raycaster && raycaster.intersectedEls.length > 0) {
-      raycaster.intersectedEls[0].emit("trackpaddown");
-    }
-  },
-
-  handleTrackpadUp(evt) {
-    const controller = evt.target;
-    const raycaster = controller.components.raycaster;
-
-    if (raycaster && raycaster.intersectedEls.length > 0) {
-      raycaster.intersectedEls[0].emit("trackpadup");
-    }
   },
 
   update(oldData) {
@@ -351,20 +189,6 @@ AFRAME.registerComponent("controllers", {
     this.controllerEls.forEach((controller) => {
       controller.removeEventListener("triggerdown", this.handleTriggerDown);
       controller.removeEventListener("triggerup", this.handleTriggerUp);
-      controller.removeEventListener("gripdown", this.handleGripDown);
-      controller.removeEventListener("gripup", this.handleGripUp);
-      controller.removeEventListener("abuttondown", this.handleAButtonDown);
-      controller.removeEventListener("abuttonup", this.handleAButtonUp);
-      controller.removeEventListener("bbuttondown", this.handleBButtonDown);
-      controller.removeEventListener("bbuttonup", this.handleBButtonUp);
-      controller.removeEventListener("xbuttondown", this.handleXButtonDown);
-      controller.removeEventListener("xbuttonup", this.handleXButtonUp);
-      controller.removeEventListener("ybuttondown", this.handleYButtonDown);
-      controller.removeEventListener("ybuttonup", this.handleYButtonUp);
-      controller.removeEventListener("menudown", this.handleMenuDown);
-      controller.removeEventListener("menuup", this.handleMenuUp);
-      controller.removeEventListener("trackpaddown", this.handleTrackpadDown);
-      controller.removeEventListener("trackpadup", this.handleTrackpadUp);
 
       if (controller.parentNode) {
         controller.parentNode.removeChild(controller);

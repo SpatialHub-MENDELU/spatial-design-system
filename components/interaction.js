@@ -1,10 +1,10 @@
 import AFRAME from "aframe";
 import { isObjectTrulyVisible } from "../utils/utils.js";
+import { TARGET_CLASS, findNearestComponent } from "../utils/interactionTarget.js";
 import { computeElementBoundingBox } from "./stretchable-utils.js";
 
 const { THREE } = AFRAME;
 
-const TARGET = "clickable";
 const BUTTONS = {
   trigger: "trigger",
   grip: "grip",
@@ -16,8 +16,8 @@ const BUTTONS = {
   trackpad: "trackpad",
   thumbstick: "thumbstick",
 };
-// The other buttons of a controller emit only press-started and press-ended
-const CLICK_BUTTONS = [null, "trigger"];
+// The other buttons of a controller emit only press-started and press-ended, unless `clickable` adds them
+const DEFAULT_CLICK_BUTTON = "trigger";
 
 // How often (ms) things that rarely change are refreshed
 const MOUSE_REFRESH = 100;
@@ -37,6 +37,7 @@ const TRACKING_TIMEOUT = 500;
  * with the detail { source, side, sourceEl, point, button, intersection }.
  *
  * A click is emitted when a press ends on the element where it started. Fingers click on contact.
+ * Options of single elements are in the component `clickable`, a highlight is in `hoverable`.
  * A click beside all elements emits `click-nothing` on the scene.
  */
 AFRAME.registerComponent("interaction", {
@@ -56,7 +57,7 @@ AFRAME.registerComponent("interaction", {
     // Controllers and hands that are stretching or dragging something, so they must not click
     this.busyEls = new Set();
     this.boxes = new WeakMap();
-    this.targets = this.el.getElementsByClassName(TARGET);
+    this.targets = this.el.getElementsByClassName(TARGET_CLASS);
     this.time = 0;
 
     this.raycaster = new THREE.Raycaster();
@@ -69,6 +70,7 @@ AFRAME.registerComponent("interaction", {
     this.localPoint = new THREE.Vector3();
     this.worldScale = new THREE.Vector3();
     this.box = new THREE.Box3();
+    this.pressRay = new THREE.Ray();
     this.sphere = new THREE.Sphere();
 
     [
@@ -161,6 +163,7 @@ AFRAME.registerComponent("interaction", {
   press(pointer, button) {
     if (pointer.presses.has(button)) return;
     if (pointer.sourceEl && this.busyEls.has(pointer.sourceEl)) return;
+    if (this.isDisabled(pointer.targetEl)) return;
     // Without a target it can still become a `click-nothing`
     pointer.presses.set(button, pointer.targetEl);
     if (pointer.targetEl) this.emit(pointer, pointer.targetEl, "press-started", button);
@@ -171,9 +174,20 @@ AFRAME.registerComponent("interaction", {
     const el = pointer.presses.get(button);
     pointer.presses.delete(button);
     if (el) this.emit(pointer, el, "press-ended", button);
-    if (el !== pointer.targetEl || !CLICK_BUTTONS.includes(button)) return;
+    if (el !== pointer.targetEl || !this.isClickButton(button, el)) return;
     if (el) this.emit(pointer, el, "click", button);
     else if (!this.isDragged(pointer)) this.emit(pointer, this.el, "click-nothing", button);
+  },
+
+  isDisabled(el) {
+    return !!el && findNearestComponent(el, "clickable")?.data.enabled === false;
+  },
+
+  isClickButton(button, el) {
+    // Only controllers have buttons
+    if (button === null) return true;
+    const clickable = el && findNearestComponent(el, "clickable");
+    return clickable ? clickable.isClickButton(button) : button === DEFAULT_CLICK_BUTTON;
   },
 
   cancelPresses(pointer) {
@@ -212,7 +226,7 @@ AFRAME.registerComponent("interaction", {
     let object = intersection.object;
     while (object && !object.el) object = object.parent;
     // The innermost mesh is often only a part of a control, e.g. its icon or label
-    const el = object?.el.closest?.(`.${TARGET}`);
+    const el = object?.el.closest?.(`.${TARGET_CLASS}`);
     return el ? { el, point: intersection.point, intersection } : null;
   },
 
@@ -224,19 +238,51 @@ AFRAME.registerComponent("interaction", {
     return null;
   },
 
+  // A pressed element can be smaller because of its animation. A ray near its edge would miss it and
+  // the click would be lost, so the original size counts until the release.
+  keepPressed(pointer, hit, ray) {
+    for (const el of new Set(pointer.presses.values())) {
+      const pressScale = this.getPressScale(el);
+      if (!el?.isConnected || el === hit?.el || pressScale === 1) continue;
+      const box = this.getBox(el);
+      if (!box) continue;
+
+      el.object3D.updateWorldMatrix(true, false);
+      this.pressRay.copy(ray).applyMatrix4(this.matrix.copy(el.object3D.matrixWorld).invert());
+      this.box.copy(box);
+      this.enlarge(this.box, pressScale);
+      const point = this.pressRay.intersectBox(this.box, new THREE.Vector3())?.applyMatrix4(el.object3D.matrixWorld);
+      // Something else can be in front of it
+      if (point && !(hit?.intersection.distance < ray.origin.distanceTo(point))) return { el, point, intersection: null };
+    }
+    return hit;
+  },
+
+  getPressScale(el) {
+    return (el && findNearestComponent(el, "clickable")?.getPressScale(el)) || 1;
+  },
+
+  // To the size before the press animation
+  enlarge(box, pressScale) {
+    if (pressScale >= 1) return;
+    box.min.divideScalar(pressScale);
+    box.max.divideScalar(pressScale);
+  },
+
   // Uses the ray already set in `this.raycaster`
-  raycast() {
+  raycast(pointer) {
     this.raycaster.far = this.data.far;
     this.raycaster.camera = this.el.camera;
     const objects = [];
     for (const el of this.targets) {
       // Nested targets are found through the outer one
-      if (el.object3D && !el.parentElement.closest(`.${TARGET}`)) objects.push(el.object3D);
+      if (el.object3D && !el.parentElement.closest(`.${TARGET_CLASS}`)) objects.push(el.object3D);
     }
-    return this.findFirstHit(this.raycaster.intersectObjects(objects, true));
+    return this.keepPressed(pointer, this.findFirstHit(this.raycaster.intersectObjects(objects, true)), this.raycaster.ray);
   },
 
-  raycastFromScreen(event) {
+  raycastFromScreen(pointer) {
+    const { event } = pointer;
     if (!this.el.camera) return null;
     const bounds = this.el.canvas.getBoundingClientRect();
     this.ndc.set(
@@ -245,11 +291,11 @@ AFRAME.registerComponent("interaction", {
     );
     this.el.camera.updateWorldMatrix(true, false);
     this.raycaster.setFromCamera(this.ndc, this.el.camera);
-    return this.raycast();
+    return this.raycast(pointer);
   },
 
   // `object3D` is the space the WebXR poses are in, i.e. the rig. Returns undefined without a pose.
-  raycastFromInputSource(inputSource, object3D, frame = this.el.frame) {
+  raycastFromInputSource(pointer, inputSource, object3D, frame = this.el.frame) {
     const referenceSpace = this.el.renderer.xr.getReferenceSpace();
     if (!frame || !referenceSpace || !inputSource?.targetRaySpace) return undefined;
     const pose = frame.getPose(inputSource.targetRaySpace, referenceSpace);
@@ -264,7 +310,7 @@ AFRAME.registerComponent("interaction", {
       this.direction.transformDirection(object3D.matrixWorld);
     }
     this.raycaster.set(this.origin, this.direction);
-    return this.raycast();
+    return this.raycast(pointer);
   },
 
   /* ---------- mouse and touchscreen in a page ---------- */
@@ -322,7 +368,7 @@ AFRAME.registerComponent("interaction", {
     if (!isForced && !pointer.isMoved && this.time - (pointer.checkedAt ?? 0) < MOUSE_REFRESH) return;
     pointer.isMoved = false;
     pointer.checkedAt = this.time;
-    this.setTarget(pointer, this.raycastFromScreen(pointer.event));
+    this.setTarget(pointer, this.raycastFromScreen(pointer));
   },
 
   /* ---------- touchscreen in an AR session ---------- */
@@ -355,12 +401,12 @@ AFRAME.registerComponent("interaction", {
     if (event.inputSource.targetRayMode !== "screen" || !this.isEnabled("touch")) return;
     const pointer = this.getPointer(event.inputSource, "touch");
     pointer.inputSource = event.inputSource;
-    this.setTarget(pointer, this.raycastFromInputSource(event.inputSource, this.getRig(), event.frame) ?? null);
+    this.setTarget(pointer, this.raycastFromInputSource(pointer, event.inputSource, this.getRig(), event.frame) ?? null);
     this.press(pointer, null);
   },
 
   updateScreenTouch(pointer) {
-    const hit = this.raycastFromInputSource(pointer.inputSource, this.getRig());
+    const hit = this.raycastFromInputSource(pointer, pointer.inputSource, this.getRig());
     if (hit !== undefined) this.setTarget(pointer, hit);
   },
 
@@ -368,7 +414,7 @@ AFRAME.registerComponent("interaction", {
     const pointer = this.pointers.get(event.inputSource);
     if (!pointer) return;
     // After the finger is lifted there may be no pose, then the last target is used
-    const hit = this.raycastFromInputSource(event.inputSource, this.getRig(), event.frame);
+    const hit = this.raycastFromInputSource(pointer, event.inputSource, this.getRig(), event.frame);
     if (hit !== undefined) this.setTarget(pointer, hit);
     this.release(pointer, null);
     this.removePointer(event.inputSource);
@@ -394,7 +440,8 @@ AFRAME.registerComponent("interaction", {
   updateController(pointer) {
     const { raycaster } = pointer.sourceEl.components;
     const isBusy = this.busyEls.has(pointer.sourceEl);
-    this.setTarget(pointer, isBusy ? null : this.findFirstHit(raycaster.intersections));
+    const hit = isBusy ? null : this.findFirstHit(raycaster.intersections);
+    this.setTarget(pointer, this.keepPressed(pointer, hit, raycaster.raycaster.ray));
   },
 
   onButtonDown(event) {
@@ -471,7 +518,7 @@ AFRAME.registerComponent("interaction", {
       this.setTarget(pointer, { el: touchedEl, point: this.tip.clone(), intersection: null });
       // Only a pointing finger that comes from outside clicks. A hand reaching for something else
       // or a finger sliding over a list does not.
-      if (pointer.isOutside && sourceEl.getAttribute("pointing") === "true") {
+      if (pointer.isOutside && sourceEl.getAttribute("pointing") === "true" && !this.isDisabled(touchedEl)) {
         pointer.isTouchPressed = true;
         this.press(pointer, null);
         this.emit(pointer, touchedEl, "click", null);
@@ -483,7 +530,7 @@ AFRAME.registerComponent("interaction", {
     this.endTouch(pointer);
     pointer.isOutside = true;
     const inputSource = sourceEl.components["tracked-controls"]?.controller;
-    this.setTarget(pointer, this.raycastFromInputSource(inputSource, sourceEl.object3D) ?? null);
+    this.setTarget(pointer, this.raycastFromInputSource(pointer, inputSource, sourceEl.object3D) ?? null);
   },
 
   endTouch(pointer) {
@@ -528,27 +575,35 @@ AFRAME.registerComponent("interaction", {
     return best?.el ?? null;
   },
 
-  // Distance of the point to the centre of the element, or null if it does not touch it.
-  // Leaves the bounding sphere of the element in `this.sphere`.
-  distanceInside(el, point, toleranceRatio = 1) {
-    if (!el.isConnected || !el.object3D) return null;
+  // Box of the element in its local space, or null if it has no geometry
+  getBox(el) {
     let cached = this.boxes.get(el);
     if (!cached || this.time - cached.time > BOX_REFRESH) {
       const box = computeElementBoundingBox(el);
       cached = { box: box && !box.isEmpty() ? box.clone() : null, time: this.time };
       this.boxes.set(el, cached);
     }
-    if (!cached.box) return null;
+    return cached.box;
+  },
+
+  // Distance of the point to the centre of the element, or null if it does not touch it.
+  // Leaves the bounding sphere of the element in `this.sphere`.
+  distanceInside(el, point, toleranceRatio = 1) {
+    if (!el.isConnected || !el.object3D) return null;
+    const box = this.getBox(el);
+    if (!box) return null;
 
     const { matrixWorld } = el.object3D;
-    const tolerance = this.data.touchTolerance * toleranceRatio;
-    cached.box.getBoundingSphere(this.sphere).applyMatrix4(matrixWorld);
+    const ownTolerance = findNearestComponent(el, "clickable")?.data.touchTolerance ?? -1;
+    const tolerance = (ownTolerance >= 0 ? ownTolerance : this.data.touchTolerance) * toleranceRatio;
+    this.box.copy(box);
+    this.enlarge(this.box, this.getPressScale(el));
+    this.box.getBoundingSphere(this.sphere).applyMatrix4(matrixWorld);
     if (this.sphere.center.distanceTo(point) > this.sphere.radius + tolerance * 2) return null;
 
     this.localPoint.copy(point).applyMatrix4(this.matrix.copy(matrixWorld).invert());
     // The box is in the local space of the element, so the tolerance has to be too
     this.worldScale.setFromMatrixScale(matrixWorld);
-    this.box.copy(cached.box);
     ["x", "y", "z"].forEach((axis) => {
       this.box.min[axis] -= tolerance / (this.worldScale[axis] || 1);
       this.box.max[axis] += tolerance / (this.worldScale[axis] || 1);

@@ -3,7 +3,9 @@ import "../../primitives/ar-button.js";
 import "../../components/position.js";
 import "../../components/controllers.js";
 import "../../components/autoVr.js";
-import "../../components/vrinteractive.js";
+import "../../components/interaction.js";
+import "../../components/clickable.js";
+import "../../components/hoverable.js";
 import "../../components/controllerMovement.js";
 import "../../components/controllerTeleport.js";
 import "../../primitives/ar-checkbox.js";
@@ -19,6 +21,7 @@ scene.setAttribute("xr", "requestReferenceSpace: local");
 scene.setAttribute("auto-vr", {
   autoEnter: true,
 });
+scene.setAttribute("interaction", "");
 scene.setAttribute("controllers", {
   leftColor: "#FF0000",
 });
@@ -38,7 +41,7 @@ scene.innerHTML = `
     geometry="primitive: cylinder; radius: 0.15; height: 0.02"
     material="color: #FFD700; metalness: 0.9; roughness: 0.1; emissive: #AAA000; emissiveIntensity: 0.3"
     rotation="90 0 0"
-    vr-interactive
+    clickable hoverable
     animation="property: rotation; to: 90 360 0; dur: 3000; easing: linear; loop: true"
 >
     <a-entity
@@ -76,7 +79,7 @@ scene.innerHTML = `
     geometry="primitive: cylinder; radius: 0.15; height: 0.02"
     material="color: #FFD700; metalness: 0.9; roughness: 0.1; emissive: #AAA000; emissiveIntensity: 0.3"
     rotation="90 0 0"
-    vr-interactive
+    clickable hoverable
     animation="property: rotation; to: 90 360 0; dur: 3000; easing: linear; loop: true"
 >
     <a-entity
@@ -133,7 +136,7 @@ scene.innerHTML = `
             <a-text value="Teleporting" align="center" position="0 0.2 0" scale="0.35 0.35 0.35" color="white"></a-text>
             <sds-checkbox
                 id="teleportCheckbox"
-                vr-interactive
+                clickable hoverable
                 size="small"
                 value="true"
             ></sds-checkbox>
@@ -142,7 +145,7 @@ scene.innerHTML = `
             <a-text value="Flashlight" align="center" position="0 0.2 0" scale="0.35 0.35 0.35" color="white"></a-text>
             <sds-checkbox
                 id="flashlightCheckbox"
-                vr-interactive
+                clickable hoverable
                 size="small"
             ></sds-checkbox>
     </a-entity>
@@ -151,14 +154,14 @@ scene.innerHTML = `
         <sds-switch
             id="movementSwitch"
             size="small"
-            vr-interactive
+            clickable hoverable
         ></sds-switch>
     </a-entity>
 </a-entity>
 
 <!-- Test scene objects -->
-<a-box position="-1 1 -3" width="0.5" height="0.5" depth="0.5" color="#F44336" vr-interactive></a-box>
-<a-sphere position="0 1.25 -3" radius="0.5" color="#2196F3" vr-interactive></a-sphere>
+<a-box position="-1 1 -3" width="0.5" height="0.5" depth="0.5" color="#F44336" clickable hoverable></a-box>
+<a-sphere position="0 1.25 -3" radius="0.5" color="#2196F3" clickable hoverable></a-sphere>
 
 <a-entity
     id="welcomeBoard"

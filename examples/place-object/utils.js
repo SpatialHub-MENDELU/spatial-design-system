@@ -77,8 +77,6 @@ function createEntityCopy(ent) {
   return new Promise((resolve, reject) => {
     const entityCopy = document.createElement("a-entity");
     entityCopy.setAttribute("data-object3d-copy-of", ent.object3D.id);
-    // For context menu
-    entityCopy.setAttribute("data-touch-raycaster-receiver", true);
     entityCopy.setAttribute("gltf-model", ent.components["gltf-model"]?.data);
     entityCopy.setAttribute("data-model-id", ent.getAttribute("data-model-id"));
 
