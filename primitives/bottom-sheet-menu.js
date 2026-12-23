@@ -1,6 +1,7 @@
 import '../components/bottomSheetMenu.js'
+import { registerPrimitive } from "../utils/registerPrimitive.js"
 
-AFRAME.registerPrimitive('a-bottom-sheet-menu', {
+registerPrimitive('bottom-sheet-menu', {
     defaultComponents: {
         'geometry': { primitive: 'plane', height: 0.5, width: 1 },
         'bottom-sheet-menu': { },
@@ -12,5 +13,5 @@ AFRAME.registerPrimitive('a-bottom-sheet-menu', {
         items: 'bottom-sheet-menu.items',
         title: 'bottom-sheet-menu.title',
     }
-})
+}, 'a-bottom-sheet-menu')
 

@@ -1,6 +1,7 @@
 import '../components/table.js'
+import { registerPrimitive } from "../utils/registerPrimitive.js"
 
-AFRAME.registerPrimitive('a-ar-table', {
+registerPrimitive('table', {
     defaultComponents: {
         table: { },
     },

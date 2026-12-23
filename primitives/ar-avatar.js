@@ -1,6 +1,7 @@
 import '../components/avatar.js'
+import { registerPrimitive } from "../utils/registerPrimitive.js"
 
-AFRAME.registerPrimitive('a-ar-avatar', {
+registerPrimitive('avatar', {
     defaultComponents: {
         avatar: { },
     },

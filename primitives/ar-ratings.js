@@ -1,6 +1,7 @@
 import '../components/ratings.js'
+import { registerPrimitive } from "../utils/registerPrimitive.js"
 
-AFRAME.registerPrimitive('a-ar-ratings', {
+registerPrimitive('ratings', {
     defaultComponents: {
         ratings: { },
     },

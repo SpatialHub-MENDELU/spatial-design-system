@@ -34,7 +34,7 @@ import "spatial-design-system/components/position.js";
 Use it in your A-FRAME scene:
 
 ```html
-<a-ar-button
+<sds-button
         position="0 1.6 -3"
         size="medium"
         content="Click me"
@@ -42,7 +42,7 @@ Use it in your A-FRAME scene:
         rounded=true
         outlined=true
         billboard
-></a-ar-button>
+></sds-button>
 ```
 
 

@@ -1,7 +1,8 @@
 import '../components/switch.js'
+import { registerPrimitive } from "../utils/registerPrimitive.js"
 
 
-AFRAME.registerPrimitive('a-ar-switch', {
+registerPrimitive('switch', {
     defaultComponents: {
         'switch': {},
     },

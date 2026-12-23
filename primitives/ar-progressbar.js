@@ -1,6 +1,7 @@
 import '../components/progressBar.js'
+import { registerPrimitive } from "../utils/registerPrimitive.js"
 
-AFRAME.registerPrimitive('a-ar-progressbar', {
+registerPrimitive('progressbar', {
     defaultComponents: {
         progressBar: { },
     },

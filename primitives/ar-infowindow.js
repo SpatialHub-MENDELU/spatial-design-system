@@ -1,6 +1,7 @@
 import '../components/infowindow.js'
+import { registerPrimitive } from "../utils/registerPrimitive.js"
 
-AFRAME.registerPrimitive('a-ar-infowindow', {
+registerPrimitive('infowindow', {
     defaultComponents: {
       'infowindow': {}
     },

@@ -1,7 +1,7 @@
-import * as AFRAME from "aframe";
 import '../components/list.js';
+import { registerPrimitive } from "../utils/registerPrimitive.js";
 
-AFRAME.registerPrimitive('a-ar-list', {
+registerPrimitive('list', {
     defaultComponents: {
         list: { },
     },
@@ -19,7 +19,7 @@ AFRAME.registerPrimitive('a-ar-list', {
     }
 })
 
-AFRAME.registerPrimitive('a-ar-row', {
+registerPrimitive('row', {
     defaultComponents: {
         geometry: { primitive: 'plane' },
         material: { color: '#fff', opacity: 0.0 },
@@ -37,7 +37,7 @@ AFRAME.registerPrimitive('a-ar-row', {
     }
 })
 
-AFRAME.registerPrimitive('a-ar-column', {
+registerPrimitive('column', {
     defaultComponents: {
         geometry: { primitive: 'plane' },
         material: { color: '#fff', opacity: 0.0 },

@@ -1,7 +1,8 @@
 import "../components/textbox.js";
 import "../components/virtualKeyboard.js";
+import { registerPrimitive } from "../utils/registerPrimitive.js";
 
-AFRAME.registerPrimitive("a-ar-textbox", {
+registerPrimitive("textbox", {
   defaultComponents: {
     textbox: {},
     virtualKeyboard: {},
