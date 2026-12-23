@@ -61,8 +61,8 @@ paths under `components/`, `primitives/` and `utils/` are public API – don't m
   UI components; check changes with `examples/interaction/`.
   `clickable`, `hoverable`, `draggable` and `stretchable` hold the options of single elements, a compound element shares them with its parts.
   Simulated devices for self-checking pages are in `examples/interaction/devices.js`.
-- Interactive elements use the `clickable` class for raycasters in examples. Some components set their own
-  classes, so don't rely on extra classes on primitives surviving.
+- Interactive elements have the class `clickable`, surfaces of `controller-teleport` have `teleportable`. There are no
+  other classes for rays. Some components set their own classes, so don't rely on extra classes on primitives surviving.
 
 ## Testing
 

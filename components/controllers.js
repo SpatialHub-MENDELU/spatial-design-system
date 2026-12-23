@@ -63,7 +63,8 @@ AFRAME.registerComponent("controllers", {
       far: this.data.raycastLength,
       direction: "0 -0.4 -1",
       origin: "0 0 0",
-      objects: ".interactive, .clickable",
+      // The raycaster of A-Frame does not look into child entities by itself
+      objects: ".clickable, .clickable *",
     });
 
     const cursor = document.createElement("a-sphere");

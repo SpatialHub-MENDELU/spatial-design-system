@@ -1,7 +1,7 @@
 import AFRAME from "aframe";
 import { isObjectTrulyVisible } from "../utils/utils.js";
 import { TARGET_CLASS, findNearestComponent } from "../utils/interactionTarget.js";
-import { getSide, isConnectedController, isHand } from "../utils/trackedDevices.js";
+import { getSide, isConnectedController, isController } from "../utils/trackedDevices.js";
 import { computeElementBoundingBox } from "./stretchable-utils.js";
 
 const { THREE } = AFRAME;
@@ -593,14 +593,10 @@ AFRAME.registerComponent("interaction", {
 
   /* ---------- controllers ---------- */
 
-  isController(el) {
-    return !!el.components?.raycaster && !isHand(el) && getSide(el) !== null;
-  },
-
   updateControllers() {
     if (!this.isEnabled("controller")) return;
     this.el.querySelectorAll("[raycaster]").forEach((el) => {
-      if (!this.isController(el)) return;
+      if (!isController(el)) return;
       if (isConnectedController(el) || this.pointers.has(el)) this.updateController(this.getPointer(el, "controller", el));
     });
   },
@@ -612,7 +608,7 @@ AFRAME.registerComponent("interaction", {
   },
 
   onButtonDown(event) {
-    if (!this.isEnabled("controller") || !this.isController(event.target)) return;
+    if (!this.isEnabled("controller") || !isController(event.target)) return;
     const pointer = this.getPointer(event.target, "controller", event.target);
     this.updateController(pointer);
     const button = BUTTONS[event.type.replace(/down$/, "")];

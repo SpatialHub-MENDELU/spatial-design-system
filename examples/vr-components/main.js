@@ -29,11 +29,11 @@ scene.setAttribute("controllers", {
 scene.innerHTML = `
 <!-- Simple environment for better orientation -->
 <a-sky color="#ECECEC"></a-sky>
-<a-plane position="0 0 0" rotation="-90 0 0" width="20" height="20" color="#7BC8A4" class="interactive"></a-plane>
-<a-box position="14 0 -1" width="1.5" height="0.2" depth="1.5" color="#4CC3D9" class="interactive"></a-box>
-<a-box position="19 0 -0" width="1.5" height="0.2" depth="1.5" color="#4CC3D9" class="interactive"></a-box>
-<a-box position="24 0 1" width="1.5" height="0.2" depth="1.5" color="#4CC3D9" class="interactive"></a-box>
-<a-box position="29 0 -2" width="1.5" height="0.2" depth="1.5" color="#4CC3D9" class="interactive"></a-box>
+<a-plane position="0 0 0" rotation="-90 0 0" width="20" height="20" color="#7BC8A4" class="teleportable"></a-plane>
+<a-box position="14 0 -1" width="1.5" height="0.2" depth="1.5" color="#4CC3D9" class="teleportable"></a-box>
+<a-box position="19 0 -0" width="1.5" height="0.2" depth="1.5" color="#4CC3D9" class="teleportable"></a-box>
+<a-box position="24 0 1" width="1.5" height="0.2" depth="1.5" color="#4CC3D9" class="teleportable"></a-box>
+<a-box position="29 0 -2" width="1.5" height="0.2" depth="1.5" color="#4CC3D9" class="teleportable"></a-box>
 
 <a-entity
     id="goldenCoin"
@@ -54,24 +54,24 @@ scene.innerHTML = `
 
 <!-- Maze Ceiling -->
 <a-plane position="-14 4 0" rotation="90 0 0" width="12" height="12" color="#555555" material="side: double"></a-plane>
-<a-plane position="-14 0 0" rotation="90 0 0" width="12" height="12" color="#7BC8A4" material="side: double" class="interactive"></a-plane>
+<a-plane position="-14 0 0" rotation="90 0 0" width="12" height="12" color="#7BC8A4" material="side: double" class="teleportable"></a-plane>
 
 <!-- Outer Walls -->
 <!-- North wall -->
-<a-box position="-14 2 -6" width="12" height="4" depth="0.2" color="#444444" class="interactive"></a-box>
+<a-box position="-14 2 -6" width="12" height="4" depth="0.2" color="#444444" class="clickable"></a-box>
 <!-- South wall -->
-<a-box position="-14 2 6" width="12" height="4" depth="0.2" color="#444444" class="interactive"></a-box>
+<a-box position="-14 2 6" width="12" height="4" depth="0.2" color="#444444" class="clickable"></a-box>
 <!-- East wall with entrance -->
-<a-box position="-8 2 -4" width="0.2" height="4" depth="4" color="#444444" class="interactive"></a-box>
-<a-box position="-8 2 4" width="0.2" height="4" depth="4" color="#444444" class="interactive"></a-box>
+<a-box position="-8 2 -4" width="0.2" height="4" depth="4" color="#444444" class="clickable"></a-box>
+<a-box position="-8 2 4" width="0.2" height="4" depth="4" color="#444444" class="clickable"></a-box>
 <!-- West wall -->
-<a-box position="-20 2 0" width="0.2" height="4" depth="12" color="#444444" class="interactive"></a-box>
+<a-box position="-20 2 0" width="0.2" height="4" depth="12" color="#444444" class="clickable"></a-box>
 
 <!-- Maze Interior Walls -->
-<a-box position="-11 2 -1.5" width="0.2" height="4" depth="5" color="#444444" class="interactive"></a-box>
-<a-box position="-17 2 3" width="0.2" height="4" depth="6" color="#444444" class="interactive"></a-box>
-<a-box position="-14 2 -2" width="0.2" height="4" depth="4" color="#444444" class="interactive"></a-box>
-<a-box position="-14 2 4" width="0.2" height="4" depth="3" color="#444444" class="interactive"></a-box>
+<a-box position="-11 2 -1.5" width="0.2" height="4" depth="5" color="#444444" class="clickable"></a-box>
+<a-box position="-17 2 3" width="0.2" height="4" depth="6" color="#444444" class="clickable"></a-box>
+<a-box position="-14 2 -2" width="0.2" height="4" depth="4" color="#444444" class="clickable"></a-box>
+<a-box position="-14 2 4" width="0.2" height="4" depth="3" color="#444444" class="clickable"></a-box>
 
 <a-entity
     id="goldenCoin"
@@ -90,9 +90,9 @@ scene.innerHTML = `
 </a-entity>
 
 <!-- Horizontal walls -->
-<a-box position="-14 2 -4" width="8" height="4" depth="0.2" color="#444444" class="interactive"></a-box>
-<a-box position="-16 2 0" width="8" height="4" depth="0.2" color="#444444" class="interactive"></a-box>
-<a-box position="-12 2 2" width="8" height="4" depth="0.2" color="#444444" class="interactive"></a-box>
+<a-box position="-14 2 -4" width="8" height="4" depth="0.2" color="#444444" class="clickable"></a-box>
+<a-box position="-16 2 0" width="8" height="4" depth="0.2" color="#444444" class="clickable"></a-box>
+<a-box position="-12 2 2" width="8" height="4" depth="0.2" color="#444444" class="clickable"></a-box>
 
 <!-- Lights -->
 <a-entity light="type: ambient; color: #BBB; intensity: 1.57"></a-entity>
@@ -129,7 +129,7 @@ scene.innerHTML = `
     geometry="primitive: plane; width: 0.25; height: 0.15"
     material="color: #2196F3; opacity: 0.8"
     attach-to="side: right; offset: 0.15 0.05 -0.1; faceCamera: true"
-    class="interactive"
+    class="clickable"
 >
     <a-text value="Controls" align="center" position="0 0.05 0.001" scale="0.1 0.1 0.1" color="white"></a-text>
     <a-entity position="-0.08 -0.02 0.001" scale="0.2 0.2 0.2">
@@ -168,7 +168,7 @@ scene.innerHTML = `
     position="0 1.6 -2"
     geometry="primitive: plane; width: 3; height: 1.5"
     material="color: #FFFFFF; opacity: 0.95"
-    class="interactive"
+    class="clickable"
 >
     <a-text
         value="Welcome to SDS VR Demo\n\nHere you can test out all the VR components"
@@ -212,15 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     teleportCheckbox.addEventListener('value-changed', (event) => {
-      if (event.detail.value) {
-        teleportController.setAttribute('controller-teleport', {
-          interactionClass: 'interactive',
-        });
-      } else {
-        teleportController.setAttribute('controller-teleport', {
-            interactionClass: 'disabled',
-          });
-      }
+      teleportController.setAttribute('controller-teleport', 'enabled', event.detail.value);
     });
 
     movementSwitch.addEventListener('value-changed', (event) => {

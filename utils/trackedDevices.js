@@ -10,6 +10,11 @@ export function isHand(el) {
     return !!el.components?.["hand-tracking-controls"];
 }
 
+/** An entity that points by a ray, connected or not. */
+export function isController(el) {
+    return !!el.components?.raycaster && !isHand(el) && getSide(el) !== null;
+}
+
 /** False for entities of controllers that are not connected. They exist too and lie at the origin of the rig. */
 export function isConnectedController(el) {
     return !isHand(el) && Object.values(el.components ?? {}).some((component) => component.controllerPresent);

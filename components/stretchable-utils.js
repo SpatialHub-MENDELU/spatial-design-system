@@ -1,4 +1,5 @@
 import AFRAME from "aframe";
+import { TARGET_CLASS } from "../utils/interactionTarget.js";
 
 const { THREE } = AFRAME;
 const { OBB } = THREE;
@@ -11,64 +12,35 @@ export function computeElementBoundingBox(el) {
     return geometryComponent.geometry.boundingBox;
   }
 
-  // Fallback: compute bounding box from all meshes in the object3D
-  // Exclude meshes that belong to nested A-Frame entities (child elements)
-  const box = new THREE.Box3();
-  const childBox = new THREE.Box3();
-  const tempMatrix = new THREE.Matrix4();
-  const rootInverse = new THREE.Matrix4();
-
   el.object3D.updateMatrixWorld(true);
-  rootInverse.copy(el.object3D.matrixWorld).invert();
-  let hasGeometry = false;
+  // Without its own geometry (a group), an entity is as large as what is in it
+  return computeMeshesBox(el, true) ?? computeMeshesBox(el, false);
+}
 
-  // Get all child entities' object3Ds to exclude their meshes
-  // We exclude child meshes so each entity's bounding box only includes its own geometry,
-  // preventing calculation errors and incorrect stretching behavior.
-  const childEntityObject3Ds = new Set();
-  for (const childEl of el.children) {
-    if (childEl.object3D) {
-      childEntityObject3Ds.add(childEl.object3D);
-      // Also include any object3D in the object3DMap (like "mesh")
-      if (childEl.object3DMap) {
-        Object.values(childEl.object3DMap).forEach((obj3d) => {
-          if (obj3d) childEntityObject3Ds.add(obj3d);
-        });
+// Box of the meshes in the local space of the element, or null if there are none
+function computeMeshesBox(el, isOwnOnly) {
+  const box = new THREE.Box3();
+  const meshBox = new THREE.Box3();
+  const matrix = new THREE.Matrix4();
+  const rootInverse = el.object3D.matrixWorld.clone().invert();
+
+  const addMeshes = (object) => {
+    const childEl = object !== el.object3D && object.el !== el ? object.el : null;
+    // Nested interactive elements react by themselves
+    if (childEl && (isOwnOnly || !object.visible || childEl.classList.contains(TARGET_CLASS))) return;
+    if (object.isMesh && object.geometry) {
+      object.geometry.computeBoundingBox();
+      if (object.geometry.boundingBox) {
+        meshBox.copy(object.geometry.boundingBox);
+        meshBox.applyMatrix4(matrix.copy(object.matrixWorld).premultiply(rootInverse));
+        box.union(meshBox);
       }
     }
-  }
+    object.children.forEach(addMeshes);
+  };
+  addMeshes(el.object3D);
 
-  el.object3D.traverse((child) => {
-    if (child.isMesh && child.geometry) {
-      // Check if this mesh belongs to a nested entity
-      // Walk up the parent chain to see if we hit a child entity's object3D
-      let belongsToChildEntity = false;
-      let parent = child.parent;
-      while (parent && parent !== el.object3D) {
-        if (childEntityObject3Ds.has(parent)) {
-          belongsToChildEntity = true;
-          break;
-        }
-        parent = parent.parent;
-      }
-
-      // Skip meshes that belong to nested entities
-      if (belongsToChildEntity) {
-        return;
-      }
-
-      child.geometry.computeBoundingBox();
-      if (child.geometry.boundingBox) {
-        childBox.copy(child.geometry.boundingBox);
-        tempMatrix.copy(child.matrixWorld).premultiply(rootInverse);
-        childBox.applyMatrix4(tempMatrix);
-        box.union(childBox);
-        hasGeometry = true;
-      }
-    }
-  });
-
-  return hasGeometry ? box : null;
+  return box.isEmpty() ? null : box;
 }
 
 // Utilities for stretchable interactions

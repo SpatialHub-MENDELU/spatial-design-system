@@ -61,6 +61,7 @@ scene.innerHTML = `
   <a-entity id="panel" class="clickable" position="0.6 0.55 -2" geometry="primitive: box; width: 0.8; height: 0.3; depth: 0.02" material="color: #888">
     <a-box id="inner" class="clickable" position="0 0 0.02" width="0.2" height="0.2" depth="0.02" color="#018A6C"></a-box>
   </a-entity>
+  <a-entity id="group" class="clickable" position="1.35 0.55 -2"><a-box width="0.3" height="0.3" depth="0.1" color="#efbf30"></a-box></a-entity>
   <a-box id="hidden" class="clickable" position="-1.2 0.55 -1.7" width="0.3" height="0.3" depth="0.1" visible="false"></a-box>
   <a-sky color="#dde3ea"></a-sky>`;
 document.getElementById("app").appendChild(scene);
@@ -144,6 +145,11 @@ async function checkEvents(deviceName, device) {
         detail.source === device.source && detail.side === device.side && detail.button === device.button && isNear
         && (device.side ? detail.sourceEl?.isEntity : detail.sourceEl === null),
         JSON.stringify({ source: detail.source, side: detail.side, button: detail.button, point: detail.point }));
+
+    log.length = 0;
+    click(device, centerOf(get("group")));
+    device.move(AWAY);
+    check(`${deviceName}: clicks an entity whose geometry is in its child`, count("click", "group") === 1, logged());
 
     let clicksBeside = 0;
     const listener = () => clicksBeside++;

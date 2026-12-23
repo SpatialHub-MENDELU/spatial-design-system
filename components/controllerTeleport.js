@@ -1,97 +1,102 @@
 import AFRAME from "aframe";
+import { getSide, isController } from "../utils/trackedDevices.js";
+import { isObjectTrulyVisible } from "../utils/utils.js";
 
+const EVENTS = {
+  trigger: "triggerdown",
+  grip: "gripdown",
+  a: "abuttondown",
+  b: "bbuttondown",
+  x: "xbuttondown",
+  y: "ybuttondown",
+};
+
+/**
+ * Moves the rig to the place on a surface where a controller points. Surfaces have the class
+ * `teleportable`. A clickable element in front of a surface blocks it.
+ */
 AFRAME.registerComponent("controller-teleport", {
   schema: {
+    enabled: { type: "boolean", default: true },
     hand: { type: "string", default: "right", oneOf: ["left", "right"] },
     button: { type: "string", default: "trigger", oneOf: ["trigger", "grip", "a", "b", "x", "y"] },
     cameraHeight: { type: "number", default: 1 },
-    interactionClass: { type: "string", default: "interactive" }
+    interactionClass: { type: "string", default: "teleportable" },
   },
-  
+
   init() {
-    this.cameraRig = null;
-    
-    this.performTeleport = this.performTeleport.bind(this);
-    
-    if (this.el.sceneEl.hasLoaded) {
-      this.setupTeleport();
-    } else {
-      this.el.sceneEl.addEventListener('loaded', this.setupTeleport.bind(this));
-    }
+    this.onButtonDown = this.onButtonDown.bind(this);
+    this.controllerEl = null;
+    // What was added to `objects` of the raycaster of the controller
+    this.addedSelectors = [];
   },
-  
-  setupTeleport() {
-    this.cameraRig = document.querySelector("#rig");
-    if (!this.cameraRig) {
-      this.cameraRig = document.querySelector('[camera]').parentNode;
-    }
-    
-    const controllerId = `${this.data.hand}Hand`;
-    
-    const buttonEvent = `${this.data.button}down`;
-    const eventName = `${buttonEvent}`;
-    
-    this.el.sceneEl.addEventListener(eventName, (evt) => {
-      if (evt.target && evt.target.id === controllerId) {
-        this.performTeleport(evt.target);
-      }
-    });
-    
-    const controllerEl = document.getElementById(controllerId);
-    if (controllerEl) {
-      controllerEl.addEventListener(eventName, () => {
-        this.performTeleport(controllerEl);
-      });
-    }
+
+  update(oldData) {
+    const { sceneEl } = this.el;
+    if (oldData.button) sceneEl.removeEventListener(EVENTS[oldData.button], this.onButtonDown);
+    sceneEl.addEventListener(EVENTS[this.data.button], this.onButtonDown);
+    this.releaseController();
   },
-  
-  performTeleport(controller) {
-    if (!this.cameraRig) return;
-    
-    const raycaster = controller.components.raycaster;
-    if (!raycaster) {
-      console.warn("No raycaster component found on controller", controller);
-      return;
-    }
-    
-    if (raycaster.intersections && raycaster.intersections.length > 0) {
-      const validIntersections = raycaster.intersections.filter(intersection => {
-        return intersection.object.el && intersection.object.el.classList.contains(this.data.interactionClass);
-      });
-      
-      if (validIntersections.length === 0) {
+
+  // Controllers are created later than this component, and again when their options change
+  tick() {
+    if (this.controllerEl?.isConnected || !this.data.enabled) return;
+    this.controllerEl = null;
+    for (const el of this.el.sceneEl.querySelectorAll("[raycaster]")) {
+      if (isController(el) && getSide(el) === this.data.hand) {
+        this.useController(el);
         return;
       }
-      
-      const intersection = validIntersections[0];
-      
-      const point = intersection.point;
-      
-      const currentPosition = this.cameraRig.object3D.position;
-      const newPosition = {
-        x: point.x,
-        y: point.y + this.data.cameraHeight,
-        z: point.z
-      };
-      
-      this.cameraRig.object3D.position.set(newPosition.x, newPosition.y, newPosition.z);
-      
-      this.el.emit('teleported', {
-        from: currentPosition,
-        to: newPosition,
-        intersection: intersection
-      });
     }
   },
-  
+
+  // Lets the ray of the controller, and so its cursor, end at the surfaces
+  useController(el) {
+    this.controllerEl = el;
+    this.addedSelectors = [];
+    const { objects } = el.components.raycaster.data;
+    // Without `objects` the raycaster checks everything
+    if (!objects) return;
+    const selectors = splitSelectors(objects);
+    const surface = `.${this.data.interactionClass}`;
+    this.addedSelectors = [surface, `${surface} *`].filter((selector) => !selectors.includes(selector));
+    el.setAttribute("raycaster", "objects", [...selectors, ...this.addedSelectors].join(", "));
+  },
+
+  releaseController() {
+    const el = this.controllerEl;
+    this.controllerEl = null;
+    if (!el?.components?.raycaster || !this.addedSelectors.length) return;
+    const rest = splitSelectors(el.components.raycaster.data.objects).filter((selector) => !this.addedSelectors.includes(selector));
+    el.setAttribute("raycaster", "objects", rest.join(", "));
+  },
+
+  onButtonDown(event) {
+    const el = event.target;
+    if (!this.data.enabled || !isController(el) || getSide(el) !== this.data.hand) return;
+    const intersection = el.components.raycaster.intersections.find(({ object }) => isObjectTrulyVisible(object));
+    if (intersection?.object.el?.closest(`.${this.data.interactionClass}`)) this.teleport(intersection);
+  },
+
+  teleport(intersection) {
+    const rig = this.el.sceneEl.querySelector("#rig") ?? this.el.sceneEl.camera?.el.parentElement;
+    if (!rig?.object3D || rig === this.el.sceneEl) return;
+
+    const { position, parent } = rig.object3D;
+    const from = position.clone();
+    const to = intersection.point.clone();
+    to.y += this.data.cameraHeight;
+    parent.updateWorldMatrix(true, false);
+    position.copy(parent.worldToLocal(to));
+    this.el.emit("teleported", { from, to: position.clone(), intersection });
+  },
+
   remove() {
-    const buttonEvent = `${this.data.button}down`;
-    this.el.sceneEl.removeEventListener(buttonEvent, this.performTeleport);
-    
-    const controllerId = `${this.data.hand}Hand`;
-    const controllerEl = document.getElementById(controllerId);
-    if (controllerEl) {
-      controllerEl.removeEventListener(buttonEvent, this.performTeleport);
-    }
-  }
+    this.el.sceneEl.removeEventListener(EVENTS[this.data.button], this.onButtonDown);
+    this.releaseController();
+  },
 });
+
+function splitSelectors(objects) {
+  return objects.split(",").map((selector) => selector.trim());
+}
