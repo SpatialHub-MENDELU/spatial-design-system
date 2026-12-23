@@ -11,15 +11,18 @@
   "files": [
     "/assets",
     "/components",
+    "/ide",
     "/primitives",
     "/public",
     "/utils",
     "/.gitignore",
     "/umd"
   ],
+  "web-types": "./ide/web-types.json",
   "scripts": {
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build && node scripts/ide/generate.mjs",
+    "ide:docs": "node scripts/ide/import-docs.mjs"
   },
   "dependencies": {
     "@tweenjs/tween.js": "^23.1.1",

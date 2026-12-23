@@ -37,6 +37,9 @@ e.g. use port forwarding in the Quest browser).
   and under the former name `a-ar-button`) that wrap a
   component from `components/` and map HTML attributes to its props.
 - `utils/` – shared helpers (`utils.js` with `computeBbox`, `onSceneLoaded`, …; `colors.js`).
+- `scripts/ide/` – generates autocompletion data for IDEs to `ide/` (not in git, part of `npm run build`)
+  from the schemas. `docs.json` holds descriptions imported from the docs repository, refresh it with
+  `npm run ide:docs ../spatial-design-system-docs` after changes of props.
 - `lib/main.js` – entry point of the UMD build; imports all components. Add new components here.
 - `examples/` – Vite root for the dev server. `examples/index.html` is a landing page with a card per
   example; each example is a folder with `index.html` + `main.js` that builds an `<a-scene>` in JS and

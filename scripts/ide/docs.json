@@ -1,0 +1,1581 @@
+{
+  "primitives": {
+    "alert": {
+      "url": "https://sds.spatialhub.cz/ar-vr-primitives/alert.html",
+      "props": {
+        "visible": {
+          "description": "Controls the visibility of the alert. When `false`, the component is hidden."
+        },
+        "position": {
+          "description": "Specifies the alert's position."
+        },
+        "opacity": {
+          "description": "Specifies the opacity of the component."
+        },
+        "state": {
+          "description": "Indicates the current state of the component by appling predefined styling. When set, it overrides other appearance-related properties (_color_, _mode_) to reflect important statuses such as `errors` or `warnings`.",
+          "values": [
+            "success",
+            "warning",
+            "error",
+            "info"
+          ]
+        },
+        "mode": {
+          "description": "Specifies the color scheme of the alert, supporting either a `light` or `dark` theme.",
+          "values": [
+            "light",
+            "dark"
+          ]
+        },
+        "color": {
+          "description": "Defines the primary color of the alert, affecting elements such as text and background."
+        },
+        "textcolor": {
+          "description": "Specifies the color of the alert's text. When set, it is always used. When not set, it is chosen by the _state_ or _mode_, or black/white by the contrast with the background."
+        },
+        "title": {
+          "description": "Defines the title displayed at the top of the alert."
+        },
+        "content": {
+          "description": "Defines the main message content of the alert."
+        },
+        "prependicon": {
+          "description": "Defines the icon to be displayed within the alert. If set, the icon appears before the alert’s title."
+        },
+        "closable": {
+          "description": "When `true`, displays a close icon in the top-right corner that allows the alert to be dismissed."
+        },
+        "outlined": {
+          "description": "When enabled, the alert is displayed with an outline instead of a solid background."
+        }
+      }
+    },
+    "avatar": {
+      "url": "https://sds.spatialhub.cz/ar-vr-primitives/avatar.html",
+      "props": {
+        "visible": {
+          "description": "Controls whether the avatar is visible."
+        },
+        "position": {
+          "description": "Sets the avatar’s position in 3D space."
+        },
+        "size": {
+          "description": "Specifies the size of the component.",
+          "values": [
+            "small",
+            "medium",
+            "large"
+          ]
+        },
+        "opacity": {
+          "description": "Specifies the opacity of the component."
+        },
+        "color": {
+          "description": "Defines the background color of the avatar."
+        },
+        "textcolor": {
+          "description": "Specifies the color of the text displayed within the avatar. When set, it is always used. When not set, it is black or white, depending on the contrast with the background."
+        },
+        "text": {
+          "description": "Specifies the text to be displayed inside the avatar."
+        },
+        "image": {
+          "description": "Specifies the image to be displayed inside the avatar."
+        },
+        "tile": {
+          "description": "If `true`, removes the circular shape and makes the avatar square. Can be used with the `rounded` property for custom border radius."
+        },
+        "rounded": {
+          "description": "Applies rounded corners to the avatar. Uses predefined sizes (`sm`, `md`, `lg`)",
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ]
+        }
+      }
+    },
+    "buttontoggle": {
+      "url": "https://sds.spatialhub.cz/ar-vr-primitives/button-toggles.html",
+      "props": {
+        "visible": {
+          "description": "Determines whether the button toggle group is displayed."
+        },
+        "position": {
+          "description": "Specifies the component's position.Defines the component’s position in 3D space as an array of coordinates."
+        },
+        "size": {
+          "description": "Controls the size of all toggle buttons, including padding, font size, and spacing.",
+          "values": [
+            "small",
+            "medium",
+            "large",
+            "extra-large"
+          ]
+        },
+        "opacity": {
+          "description": "Sets the transparency level of the component."
+        },
+        "color": {
+          "description": "Defines the color applied to selected buttons. Unselected buttons use a neutral style by default (white background and black text color)."
+        },
+        "mode": {
+          "description": "Applies a `light` or `dark` visual theme to selected buttons for consistent styling.",
+          "values": [
+            "light",
+            "dark"
+          ]
+        },
+        "buttons": {
+          "description": "Defines the buttons displayed in the toggle group. Each button may include a label, icon, icon position, and action. When selected, a buttonAction event is emitted with the associated action value."
+        },
+        "mandatory": {
+          "description": "Ensures that at least one button remains selected at all times."
+        },
+        "multiple": {
+          "description": "Allows multiple buttons to be selected simultaneously when enabled."
+        },
+        "rounded": {
+          "description": "Applies rounded corners to the entire toggle group. Takes precedence over the tile property."
+        },
+        "tile": {
+          "description": "Renders the toggle group with square edges instead of rounded corners."
+        }
+      }
+    },
+    "button": {
+      "url": "https://sds.spatialhub.cz/ar-vr-primitives/button.html",
+      "props": {
+        "visible": {
+          "description": "Determines whether the button is rendered. If `false`, the button is hidden from the interface."
+        },
+        "position": {
+          "description": "Defines the button’s position in 3D space as an array of coordinates."
+        },
+        "size": {
+          "description": "Controls the overall button size, including padding, font size, and layout density.",
+          "values": [
+            "small",
+            "medium",
+            "large",
+            "extra-large"
+          ]
+        },
+        "opacity": {
+          "description": "Specifies the button's opacity."
+        },
+        "color": {
+          "description": "Defines the primary button color, affecting the background, text, and icon styling."
+        },
+        "mode": {
+          "description": "Applies a light or dark visual theme to the button for consistent appearance within different UI themes.",
+          "values": [
+            "light",
+            "dark"
+          ]
+        },
+        "content": {
+          "description": "Specifies the label text displayed inside the button (e.g., “Open dialog”, “Close”)."
+        },
+        "icon": {
+          "description": "Defines the icon displayed within the button."
+        },
+        "iconpos": {
+          "description": "Determines whether the icon is displayed to the left or right of the button text.",
+          "values": [
+            "left",
+            "right"
+          ]
+        },
+        "textcolor": {
+          "description": "Sets the color of the button's text. When set, it is always used. When not set, it is chosen by the _mode_, or black/white by the contrast with the background."
+        },
+        "textonly": {
+          "description": "When set to `true`, it renders the button as text-only, removing the background."
+        },
+        "uppercase": {
+          "description": "Displays the button label in uppercase letters when enabled."
+        },
+        "elevated": {
+          "description": "Adds a shadow effect to create a raised, three-dimensional appearance."
+        },
+        "rounded": {
+          "description": "Applies rounded corners to the button."
+        },
+        "roundedsides": {
+          "description": "Defines which sides of the button are `rounded` when rounded is enabled (full, left, or right).",
+          "values": [
+            "full",
+            "left",
+            "right"
+          ]
+        },
+        "tile": {
+          "description": "Removes rounded styling and renders the button with square edges."
+        },
+        "outlined": {
+          "description": "When `true`, displays the button with an outline."
+        },
+        "width": {
+          "description": "Width of the button background in metres. The content keeps its size and stays centered. If `0`, it is calculated from the content."
+        },
+        "height": {
+          "description": "Height of the button background in metres. If `0`, it is calculated from _size_."
+        }
+      }
+    },
+    "card": {
+      "url": "https://sds.spatialhub.cz/ar-vr-primitives/card.html",
+      "props": {
+        "visible": {
+          "description": "Controls the card's visibility. When `true`, the card is visible; when `false`, it is hidden."
+        },
+        "position": {
+          "description": "Specifies the card's position."
+        },
+        "opacity": {
+          "description": "Specifies the opacity of the component."
+        },
+        "mode": {
+          "description": "Specifies the color scheme of the card, supporting either a `light` or `dark` theme.",
+          "values": [
+            "light",
+            "dark"
+          ]
+        },
+        "color": {
+          "description": "Defines the primary color of the card, affecting elements such as text and background."
+        },
+        "textcolor": {
+          "description": "Specifies the color of the card's text. When set, it is always used. When not set, it is chosen by the _mode_, or black/white by the contrast with the background."
+        },
+        "title": {
+          "description": "Sets the card's title text."
+        },
+        "subtitle": {
+          "description": "Sets the card's subtitle text."
+        },
+        "content": {
+          "description": "Sets the card's main text."
+        },
+        "prependicon": {
+          "description": "Defines the icon to be displayed within the card. If set, the icon appears before the card’s title."
+        },
+        "appendicon": {
+          "description": "Defines the icon to be displayed in upper right corner of the card."
+        },
+        "buttons": {
+          "description": "Defines the action buttons displayed at the bottom of the card. Supports up to two buttons. Buttons emit a `cardAction` event containing their action string."
+        },
+        "outlined": {
+          "description": "When enabled, the card is displayed with an outline instead of a solid background."
+        },
+        "image": {
+          "description": "Applies a specific background image to the card."
+        }
+      }
+    },
+    "carousel": {
+      "url": "https://sds.spatialhub.cz/ar-vr-primitives/carousel.html",
+      "props": {
+        "visible": {
+          "description": "Determines whether the carousel is visible in the scene."
+        },
+        "position": {
+          "description": "Defines the 3D position of the carousel in the format `[x, y, z]`."
+        },
+        "width": {
+          "description": "Defines the horizontal size of the carousel in __meters__ within the 3D scene. This value determines how wide each slide appears in real-world scale."
+        },
+        "height": {
+          "description": "Defines the vertical size of the carousel in __meters__ within the 3D scene. This controls how tall each slide appears. Adjust this value to maintain proper image proportions or to match surrounding AR components."
+        },
+        "opacity": {
+          "description": "Specifies the opacity of the component."
+        },
+        "images": {
+          "description": "Specifies the list of images displayed in the carousel. Accepts external URLs or local asset references (e.g., #asset-id)."
+        },
+        "arrows": {
+          "description": "Controls whether navigation arrows are displayed."
+        },
+        "custombuttons": {
+          "description": "Enables or disables custom-styled navigation buttons. When set to `true`, the carousel uses the button configuration defined in the `previous` and `next` properties instead of default arrows."
+        },
+        "previous": {
+          "description": "Customizes the “Previous” navigation button, including its text label and color."
+        },
+        "next": {
+          "description": "Customizes the “Next” navigation button, including its text label and color."
+        }
+      }
+    },
+    "checkbox": {
+      "url": "https://sds.spatialhub.cz/ar-vr-primitives/checkbox.html",
+      "props": {
+        "visible": {
+          "description": "Controls the checkbox's visibility. When `true`, the checkbox is visible; when `false`, it is hidden."
+        },
+        "size": {
+          "description": "Sets the checkbox's size, adjusting padding, font size, and layout compactness accordingly.",
+          "values": [
+            "small",
+            "medium",
+            "large",
+            "extra-large"
+          ]
+        },
+        "position": {
+          "description": "Specifies the checkbox's position."
+        },
+        "primary": {
+          "description": "Defines the primary color of the checkbox (affecting text, background, icon background)."
+        },
+        "value": {
+          "description": "Specifies whether the checkbox is checked."
+        },
+        "variant": {
+          "description": "Sets the button's color scheme mode, either \"light\" or \"dark,\" for visual theme consistency.",
+          "values": [
+            "light",
+            "dark"
+          ]
+        }
+      }
+    },
+    "chip": {
+      "url": "https://sds.spatialhub.cz/ar-vr-primitives/chip.html",
+      "props": {
+        "visible": {
+          "description": "Controls the chip's visibility."
+        },
+        "position": {
+          "description": "Specifies the chip's position."
+        },
+        "size": {
+          "description": "Specisies the size of the component.",
+          "values": [
+            "small",
+            "medium",
+            "large",
+            "extra-large"
+          ]
+        },
+        "opacity": {
+          "description": "Specifies the opacity of the component."
+        },
+        "color": {
+          "description": "Defines the primary color of the chip, affecting elements such as text and background."
+        },
+        "mode": {
+          "description": "Specifies the color scheme of the chip, supporting either a `light` or `dark` mode.",
+          "values": [
+            "light",
+            "dark"
+          ]
+        },
+        "label": {
+          "description": "Sets the chip's label text."
+        },
+        "textcolor": {
+          "description": "Specifies the color of the chip's text. When set, it is always used. When not set, it is chosen by the _mode_, or black/white by the contrast with the background."
+        },
+        "icon": {
+          "description": "Defines the icon to be displayed within the chip. If set, the icon appears alongside the label, with its position controlled by the ***iconpos*** property."
+        },
+        "iconpos": {
+          "description": "Determines the position of the icon relative to the text. `\"left\"` places the icon before the text, while `\"right\"` places it after the text.",
+          "values": [
+            "left",
+            "right"
+          ]
+        },
+        "rounded": {
+          "description": "Determines whether the chip has rounded edges."
+        },
+        "outlined": {
+          "description": "When enabled, the chip is displayed with an outline instead of a solid background."
+        },
+        "elevated": {
+          "description": "Elevates chip with a shadow."
+        },
+        "textonly": {
+          "description": "Removes the background and shadow, displaying the chip as plain text."
+        }
+      }
+    },
+    "dialog": {
+      "url": "https://sds.spatialhub.cz/ar-vr-primitives/dialog.html",
+      "props": {
+        "visible": {
+          "description": "Controls the dialog's visibility."
+        },
+        "position": {
+          "description": "Specifies the dialog's position in 3D space."
+        },
+        "opacity": {
+          "description": "Specifies the opacity of the component."
+        },
+        "color": {
+          "description": "Defines the primary color of the dialog, affecting elements such as text."
+        },
+        "textcolor": {
+          "description": "Specifies the color of the dialog's text. When set, it is always used. When not set, it is chosen by the _mode_, or black/white by the contrast with the background."
+        },
+        "mode": {
+          "description": "Specifies the color scheme of the dialog, supporting either a `light` or `dark` mode.",
+          "values": [
+            "light",
+            "dark"
+          ]
+        },
+        "prependicon": {
+          "description": "Displays an icon before the dialog title."
+        },
+        "closingicon": {
+          "description": "Determines whether a closing (X) icon is displayed."
+        },
+        "title": {
+          "description": "Sets the title text displayed at the top of the dialog."
+        },
+        "content": {
+          "description": "Sets the main body text of the dialog."
+        },
+        "buttons": {
+          "description": "Defines the action buttons displayed at the bottom of the dialog. Supports up to two buttons. Buttons emit a `dialogAction` event containing their action string."
+        },
+        "transition": {
+          "description": "Specifies the enter animation direction, either sliding in from the bottom or from the top.",
+          "values": [
+            "bottom-top",
+            "top-bottom"
+          ]
+        }
+      }
+    },
+    "divider": {
+      "url": "https://sds.spatialhub.cz/ar-vr-primitives/divider.html",
+      "props": {
+        "visible": {
+          "description": "Controls whether the divider is visible."
+        },
+        "position": {
+          "description": "Sets the divider’s position in 3D space."
+        },
+        "opacity": {
+          "description": "Specifies the opacity of the component."
+        },
+        "color": {
+          "description": "Defines the color of the divider."
+        },
+        "length": {
+          "description": "Specifies the length of the divider. You can use one of the predefined sizes (`small`, `medium`, or `large`) or provide a custom numeric value. The default unit is meters."
+        },
+        "thickness": {
+          "description": "Specifies the thickness of the divider in meters. If set to 0, a default thickness is applied based on the current `length` value."
+        },
+        "vertical": {
+          "description": "When set to  `true`, displays divider vertically."
+        }
+      }
+    },
+    "list": {
+      "url": "https://sds.spatialhub.cz/ar-vr-primitives/list.html",
+      "props": {
+        "visible": {
+          "description": "Determines whether the list is visible in the scene."
+        },
+        "position": {
+          "description": "Defines the 3D position of the list in the format `[x, y, z]`."
+        },
+        "size": {
+          "description": "Controls overall scaling, including text size, spacing, and item proportions.",
+          "values": [
+            "small",
+            "medium",
+            "large"
+          ]
+        },
+        "width": {
+          "description": "Sets the width of the list in __meters__. Affects text wrapping and layout density."
+        },
+        "opacity": {
+          "description": "Specifies the opacity of the component."
+        },
+        "textcolor": {
+          "description": "Sets the color of the text content (titles and subtitles). When not set, it is black, or black/white by the contrast with the background in the `card` list."
+        },
+        "color": {
+          "description": "Defines the background color used in the `card` layout. The highlight color of a selected item is automatically derived from this value."
+        },
+        "items": {
+          "description": "Array of objects representing list items."
+        },
+        "type": {
+          "description": "Determines the visual style of the list. `text` is minimal, `card` adds background containers.",
+          "values": [
+            "text",
+            "card"
+          ]
+        }
+      }
+    },
+    "menu": {
+      "url": "https://sds.spatialhub.cz/ar-vr-primitives/menu.html",
+      "props": {
+        "visible": {
+          "description": "Controls whether the menu is visible in the scene."
+        },
+        "size": {
+          "description": "Defines the overall size of the menu, affecting spacing, icon size, and text scaling.",
+          "values": [
+            "small",
+            "medium",
+            "large"
+          ]
+        },
+        "position": {
+          "description": "Sets the position of the menu in 3D space (x, y, z)."
+        },
+        "color": {
+          "description": "Base color of the menu, applied to background and elements."
+        },
+        "activecolor": {
+          "description": "Color applied to an item when it is active or selected."
+        },
+        "itemopacity": {
+          "description": "Controls the opacity of individual menu items."
+        },
+        "menuopacity": {
+          "description": "Controls the transparency of the entire menu, including its background."
+        },
+        "items": {
+          "description": "Defines menu items. Each item can include icon, title, color, textColor and selectable (set `false` for action items that never stay selected, see Action Items). Example: `[{ \"icon\": \"home.svg\", \"title\": \"Home\", \"color\": \"red\", \"textColor\": \"white\" }]`."
+        },
+        "clickable": {
+          "description": "Enables or disables interaction with menu items."
+        },
+        "layout": {
+          "description": "Determines how menu items are arranged (grid or circle).",
+          "values": [
+            "circle",
+            "grid"
+          ]
+        },
+        "gridcolumns": {
+          "description": "Specifies the number of columns in grid layout."
+        },
+        "backbutton": {
+          "description": "Displays a back button in the center of the menu (useful for navigation hierarchies)."
+        },
+        "logoicon": {
+          "description": "Displays a logo icon in the center of the menu."
+        },
+        "showtext": {
+          "description": "Toggles visibility of item labels (titles)."
+        },
+        "selectionmode": {
+          "description": "Defines how items are selected: `basic` highlights a clicked item only briefly, `single` keeps one item selected at a time, `multiple` allows any number of selected items. See Selection Modes.",
+          "values": [
+            "basic",
+            "single",
+            "multiple"
+          ]
+        }
+      }
+    },
+    "progressbar": {
+      "url": "https://sds.spatialhub.cz/ar-vr-primitives/progressbar.html",
+      "props": {
+        "visible": {
+          "description": "Controls the progress bar's visibility. When `true`, the progress bar is visible; when `false`, it is hidden."
+        },
+        "position": {
+          "description": "Specifies the progress bar's position."
+        },
+        "size": {
+          "description": "Sets the progress bar's size, adjusting padding, font size, and layout compactness accordingly.",
+          "values": [
+            "small",
+            "medium",
+            "large"
+          ]
+        },
+        "value": {
+          "description": "Represents the current progress as a percentage. This determines how much of the bar is filled."
+        },
+        "textvisibility": {
+          "description": "Controls whether the current progress percentage is displayed. If true, the value is shown (e.g., 60%)."
+        },
+        "textcolor": {
+          "description": "Specifies the color of the progress bar's text. When set, it is always used. When not set, it is chosen by the _state_ or _mode_, or black/white by the contrast with the background."
+        },
+        "color": {
+          "description": "Defines the primary color of the progress bar, affecting elements such as text and background."
+        },
+        "mode": {
+          "description": "Specifies the color scheme of the progress bar, supporting either a `light` or `dark` theme.",
+          "values": [
+            "light",
+            "dark"
+          ]
+        },
+        "state": {
+          "description": "Indicates the current state of the component. This property has priority over other appearance-related properties to reflect important statuses such as errors or warnings.",
+          "values": [
+            "success",
+            "warning",
+            "error",
+            "disabled",
+            "indicating"
+          ]
+        },
+        "rounded": {
+          "description": "Specifies whether the progress bar has rounded edges."
+        },
+        "reversed": {
+          "description": "When `true`, the progress direction is reversed (right-to-left mode)."
+        }
+      }
+    },
+    "ratings": {
+      "url": "https://sds.spatialhub.cz/ar-vr-primitives/ratings.html",
+      "props": {
+        "visible": {
+          "description": "Determines whether the ratings component is visible in the scene."
+        },
+        "position": {
+          "description": "Defines the 3D position of the ratings component in the format `[x, y, z]`."
+        },
+        "opacity": {
+          "description": "Controls the transparency of the ratings component (0 = fully transparent, 1 = fully visible)."
+        },
+        "color": {
+          "description": "Defines the color of **inactive (unselected)** stars."
+        },
+        "activecolor": {
+          "description": "Defines the color of __active (selected)__ stars."
+        },
+        "size": {
+          "description": "Specifies the size of the rating stars.",
+          "values": [
+            "small",
+            "medium",
+            "large"
+          ]
+        },
+        "length": {
+          "description": "Specifies the total number of stars displayed in the ratings component."
+        },
+        "value": {
+          "description": "Specifies the currently selected rating value."
+        },
+        "readonly": {
+          "description": "If enabled, the rating cannot be changed by the user and is displayed for informational purposes only."
+        },
+        "clearable": {
+          "description": "Allows the user to clear the selected rating by clicking the currently selected value again."
+        }
+      }
+    },
+    "row": {
+      "url": "https://sds.spatialhub.cz/ar-vr-primitives/rowcolumn.html",
+      "props": {
+        "visible": {
+          "description": "Shows or hides the container."
+        },
+        "width": {
+          "description": "Container's width."
+        },
+        "height": {
+          "description": "Container's height."
+        },
+        "position": {
+          "description": "Sets container position."
+        },
+        "spacing": {
+          "description": "Sets spacing between items."
+        },
+        "opacity": {
+          "description": "Sets container's opacity."
+        }
+      }
+    },
+    "column": {
+      "url": "https://sds.spatialhub.cz/ar-vr-primitives/rowcolumn.html",
+      "props": {
+        "visible": {
+          "description": "Shows or hides the container."
+        },
+        "width": {
+          "description": "Container's width."
+        },
+        "height": {
+          "description": "Container's height."
+        },
+        "position": {
+          "description": "Sets container position."
+        },
+        "spacing": {
+          "description": "Sets spacing between items."
+        },
+        "opacity": {
+          "description": "Sets container's opacity."
+        }
+      }
+    },
+    "switch": {
+      "url": "https://sds.spatialhub.cz/ar-vr-primitives/switch.html",
+      "props": {
+        "visible": {
+          "description": "Controls the switch's visibility. When `true`, the switch is visible; when `false`, it is hidden."
+        },
+        "size": {
+          "description": "Sets the switch's size, adjusting padding, font size, and layout compactness accordingly.",
+          "values": [
+            "small",
+            "medium",
+            "large",
+            "extra-large"
+          ]
+        },
+        "position": {
+          "description": "Specifies the switch's position."
+        },
+        "primary": {
+          "description": "Defines the primary color of the switch (affecting text, background, icon background)."
+        },
+        "value": {
+          "description": "Indicates whether the switch is in the \"on\" state."
+        },
+        "variant": {
+          "description": "Sets the button's color scheme mode, either \"light\" or \"dark,\" for visual theme consistency.",
+          "values": [
+            "light",
+            "dark"
+          ]
+        },
+        "opacity": {
+          "description": "Sets switch's opacity."
+        },
+        "inset": {
+          "description": "Controls the appearance of the switch. When set to `true`, the the thumb (toggle handle) is contained within the bar. When `false`, the thumb extends beyond the bar, creating a larger, overlapping effect."
+        }
+      }
+    },
+    "table": {
+      "url": "https://sds.spatialhub.cz/ar-vr-primitives/table.html",
+      "props": {
+        "visible": {
+          "description": "Determines whether the table is visible in the scene."
+        },
+        "position": {
+          "description": "Defines the 3D position of the table in the format `[x, y, z]`."
+        },
+        "opacity": {
+          "description": "Sets the transparency level of the table, where `0` is fully transparent and `1` is fully opaque."
+        },
+        "color": {
+          "description": "Defines the color of the table text and divider lines. Accepts any valid color value supported by A-Frame (e.g., `\"black\"`, `\"white\"`, `\"#FF0000\"`)."
+        },
+        "header": {
+          "description": "Defines the header labels for the table columns. Each item represents the title of a column. The number of titles determines the number of columns __if__ provided."
+        },
+        "rows": {
+          "description": "Defines the table data. Each row represents one table row and contains values for each column. Rows can be provided either as a JSON array of row strings (`[\"A,B\", \"C,D\"]`) or as a pipe-separated string (`\"A,B | C,D\"`)."
+        },
+        "density": {
+          "description": "Controls the vertical spacing between rows. `compact` reduces row height to display more rows in a smaller space, while `default` uses larger spacing for better readability.",
+          "values": [
+            "default",
+            "compact"
+          ]
+        }
+      }
+    },
+    "tabs": {
+      "url": "https://sds.spatialhub.cz/ar-vr-primitives/tabs.html",
+      "props": {
+        "visible": {
+          "description": "Determines whether the tabs component is visible in the scene."
+        },
+        "position": {
+          "description": "Defines the 3D position of the tabs in the format `[x, y, z]`."
+        },
+        "opacity": {
+          "description": "Defines the transparency of the entire tabs component (0 = fully transparent, 1 = fully visible)."
+        },
+        "size": {
+          "description": "Adjusts the overall size of the tabs component.",
+          "values": [
+            "small",
+            "medium",
+            "large",
+            "extra-large"
+          ]
+        },
+        "color": {
+          "description": "Sets the default background or inactive tab color."
+        },
+        "activecolor": {
+          "description": "Defines the color of the currently active tab, helping users identify the selected state."
+        },
+        "mode": {
+          "description": "Controls the visual theme of the component, supporting either a `light` or `dark` mode.",
+          "values": [
+            "light",
+            "dark"
+          ]
+        },
+        "tabitems": {
+          "description": "Defines the tabs. Each item includes a `label` (tab title) and `content` (selector referencing the content entity to display)."
+        }
+      }
+    },
+    "textbox": {
+      "url": "https://sds.spatialhub.cz/ar-vr-primitives/textbox.html",
+      "props": {
+        "visible": {
+          "description": "Controls the textbox's visibility. When `true`, the textbox is visible; when `false`, it is hidden."
+        },
+        "size": {
+          "description": "Sets the textbox's size, adjusting padding, font size, and layout compactness accordingly.",
+          "values": [
+            "small",
+            "medium",
+            "large",
+            "extra-large"
+          ]
+        },
+        "position": {
+          "description": "Specifies the textbox's position."
+        },
+        "primary": {
+          "description": "Defines the primary color of the textbox (affecting text, background, icon background)."
+        },
+        "variant": {
+          "description": "Sets the button's color scheme mode, either \"light\" or \"dark,\" for visual theme consistency.",
+          "values": [
+            "light",
+            "dark"
+          ]
+        },
+        "isactivated": {
+          "description": "Specifies whether the textbox is activated."
+        },
+        "bordercolor": {
+          "description": "Specifies the color of the textbox's border."
+        },
+        "textcolor": {
+          "description": "Specifies the color of the textbox's text."
+        },
+        "label": {
+          "description": "Specifies the text of the textbox's label."
+        },
+        "useSystemKeyboard": {
+          "description": "Specifies whether to use the system keyboard."
+        }
+      }
+    }
+  },
+  "components": {
+    "auto-position": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/auto-position.html",
+      "props": {
+        "hAlign": {
+          "description": "Sets horizontal alignment.",
+          "values": [
+            "left",
+            "center",
+            "right"
+          ]
+        },
+        "vAlign": {
+          "description": "Sets vertical alignment.",
+          "values": [
+            "top",
+            "center",
+            "bottom"
+          ]
+        }
+      }
+    },
+    "auto-scale": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/auto-scale.html",
+      "props": {
+        "factor": {
+          "description": "A scaling factor to control the rate at which the entity scales."
+        }
+      }
+    },
+    "auto-xr": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/auto-xr.html",
+      "props": {
+        "autoEnter": {
+          "description": "Automatically enter XR as soon as a session is available"
+        },
+        "createButton": {
+          "description": "Create a floating button that lets users manually toggle XR"
+        },
+        "buttonText": {
+          "description": "Text displayed on the button while no XR session is active"
+        },
+        "sessionMode": {
+          "description": "Desired mode: `auto`, `ar`, `vr`, or `inline`"
+        },
+        "pollInterval": {
+          "description": "Interval, in milliseconds, between polling attempts when looking for XR support"
+        },
+        "maxAttempts": {
+          "description": "Maximum number of polling attempts before giving up"
+        }
+      }
+    },
+    "circle": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/circle.html",
+      "props": {
+        "spacing": {
+          "description": "Sets spacing between elements."
+        },
+        "radius": {
+          "description": "Sets circle's radius."
+        }
+      }
+    },
+    "controller-attach": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/controller-attach.html",
+      "props": {
+        "hand": {
+          "description": "Which controller to attach to (\"left\" or \"right\")"
+        },
+        "offset": {
+          "description": "Position offset from the controller in meters"
+        },
+        "rotation": {
+          "description": "Rotation offset in degrees (x, y, z Euler angles)"
+        },
+        "faceCamera": {
+          "description": "Makes the attached object always face the camera"
+        }
+      }
+    },
+    "controller-movement": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/controller-movement.html",
+      "props": {
+        "mainHand": {
+          "description": "Controller used for movement (\"left\" or \"right\")"
+        },
+        "speed": {
+          "description": "Movement speed in meters per second"
+        },
+        "rotationSpeed": {
+          "description": "Rotation speed in degrees per second"
+        },
+        "mode": {
+          "description": "Movement direction mode (\"head\" or \"controller\")"
+        },
+        "smoothing": {
+          "description": "Movement smoothing factor (0-1, higher = more smoothing)"
+        },
+        "deadzone": {
+          "description": "Thumbstick deadzone (0-1, ignores small stick movements)"
+        }
+      }
+    },
+    "controller-teleport": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/controller-teleport.html",
+      "props": {
+        "hand": {
+          "description": "Which controller to use for teleporting (\"left\" or \"right\")"
+        },
+        "button": {
+          "description": "Controller button to activate teleport"
+        },
+        "cameraHeight": {
+          "description": "Height offset applied after teleporting (in meters)"
+        },
+        "interactionClass": {
+          "description": "CSS class that defines teleportable surfaces"
+        }
+      }
+    },
+    "controllers": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/controllers.html",
+      "props": {
+        "leftEnabled": {
+          "description": "Whether to enable the left controller"
+        },
+        "rightEnabled": {
+          "description": "Whether to enable the right controller"
+        },
+        "leftColor": {
+          "description": "Color of the left controller ray and cursor"
+        },
+        "rightColor": {
+          "description": "Color of the right controller ray and cursor"
+        },
+        "cursorSize": {
+          "description": "Size of the cursor sphere at the end of the ray (in meters)"
+        },
+        "raycastLength": {
+          "description": "Maximum length of the controller raycast (in meters)"
+        }
+      }
+    },
+    "fit-into-fov": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/fit-into-fov.html",
+      "props": {
+        "margin": {
+          "description": "Adds space. Basically it affects object's scale. For example, if `margin: 10`, then object's scale will take 80% and margin 20% in total (10% for each side on the axis). <br><br> The margin is calculated from screen dimensions and its value should be between 0 and 50."
+        },
+        "useFrontFace": {
+          "description": "If `false`, the center of the object is used for calculation. For objects with bigger depth, set to `true` and see Fitting deeper objects below."
+        }
+      }
+    },
+    "flexbox": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/flexbox.html",
+      "props": {
+        "direction": {
+          "description": "Main layout axis. `row` is horizontal, `column` is vertical.",
+          "values": [
+            "row",
+            "column"
+          ]
+        },
+        "justify": {
+          "description": "Distribution along the main axis.",
+          "values": [
+            "start",
+            "end",
+            "center",
+            "between",
+            "around"
+          ]
+        },
+        "items": {
+          "description": "Alignment along the cross axis.",
+          "values": [
+            "start",
+            "end",
+            "center"
+          ]
+        },
+        "wrap": {
+          "description": "If `true`, items that don't fit on the main axis continue on the next line."
+        },
+        "gap": {
+          "description": "Spacing between items in metres. First value = main-axis gap, second = cross-axis (line) gap."
+        },
+        "customBreakpoints": {
+          "description": "Overrides the metre thresholds of the named breakpoints (`sm md lg xl 2xl 3xl`) in order, e.g. `customBreakpoints: 0 1 1.7`."
+        },
+        "–": {
+          "description": "When present (or set to `true`), the item expands into the free main-axis space."
+        },
+        "sm": {
+          "description": "Columns when the container is at least the `sm` width."
+        },
+        "md": {
+          "description": "Columns when the container is at least the `md` width."
+        },
+        "lg": {
+          "description": "Columns when the container is at least the `lg` width."
+        },
+        "xl": {
+          "description": "Columns when the container is at least the `xl` width."
+        },
+        "2xl": {
+          "description": "Columns when the container is at least the `2xl` width."
+        },
+        "3xl": {
+          "description": "Columns when the container is at least the `3xl` width."
+        }
+      }
+    },
+    "follow-camera": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/follow-camera.html",
+      "props": {
+        "angle": {
+          "description": "In degrees. Determines the threshold after which the element's position changed (with smooth animation). <br/><br/> If angle is not specified or is zero, the threshold is computed as half of the horizontal FOV, meaning the object starts moving once it is at the edge of the screen."
+        },
+        "distance": {
+          "description": "Distance offset sets initial element's z-coordinate."
+        }
+      }
+    },
+    "follow-element": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/follow-element.html",
+      "props": {
+        "*place*": {
+          "description": "Direction vector from target. Values can be -1 (behind/below/left), 0 (centered), or 1 (ahead/above/right)"
+        },
+        "*offset*": {
+          "description": "Distance in meters from target's border in the direction specified by `place`"
+        },
+        "*target*": {
+          "description": "Target entity to follow (required)"
+        },
+        "*duration*": {
+          "description": "Duration of position animation in milliseconds (0 for immediate movement)"
+        }
+      }
+    },
+    "grid": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/grid.html",
+      "props": {
+        "columns": {
+          "description": "Number of grid columns."
+        },
+        "rows": {
+          "description": "Number of grid rows. The layout currently derives the rows from `columns` and the number of items."
+        },
+        "spacing": {
+          "description": "Spacing between items in metres. Used only when the grid entity has no geometry."
+        },
+        "padding": {
+          "description": "Total gaps between and around the cells in percent of the grid width and height. Used only when the grid entity has a geometry."
+        },
+        "sizing": {
+          "description": "How items are fitted into their cells when the grid entity has a geometry. See Grid with its own geometry.",
+          "values": [
+            "geometry",
+            "scale",
+            "none"
+          ]
+        }
+      }
+    },
+    "hands-hoverable": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/hands-hoverable.html",
+      "props": {
+        "useOverlayGeometry": {
+          "description": "Whether to render a 3D overlay box around the hovered object."
+        },
+        "useWireframe": {
+          "description": "Whether the hover overlay should be rendered as a wireframe instead of a colored box."
+        },
+        "overlaySizeRatio": {
+          "description": "Additional padding applied to the overlay box to make the hover highlight more visible."
+        },
+        "hoverColor": {
+          "description": "Color of the overlay geometry or wireframe when the element is hovered."
+        }
+      }
+    },
+    "hands": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/hands.html",
+      "props": {
+        "leftEnabled": {
+          "description": "Whether to create and track the left hand"
+        },
+        "rightEnabled": {
+          "description": "Whether to create and track the right hand"
+        },
+        "leftHandColor": {
+          "description": "Color for the left hand model"
+        },
+        "rightHandColor": {
+          "description": "Color for the right hand model"
+        }
+      }
+    },
+    "place-object-manager": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/place-object-manager.html",
+      "props": {
+        "*maxObjects*": {
+          "description": "Maximum number of objects that can be placed"
+        },
+        "*showHitTestMarker*": {
+          "description": "Whether to display the hit test marker"
+        },
+        "*hitTestMarker*": {
+          "description": "Selector for a custom hit test marker"
+        },
+        "*showPreview*": {
+          "description": "Whether to show a preview of the object before placement"
+        }
+      }
+    },
+    "place-object": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/place-object.html",
+      "props": {
+        "*heightRange*": {
+          "description": "Min/max height range for valid placement (meters)"
+        },
+        "*surfaceTypes*": {
+          "description": "Valid surface types: \"horizontal\", \"wall\", \"ceiling\""
+        },
+        "*distanceRange*": {
+          "description": "Min/max distance from camera for valid placement"
+        },
+        "*scale*": {
+          "description": "Scale applied to the placed object"
+        },
+        "*adjustOrientation*": {
+          "description": "Whether to adjust object orientation based on surface type. The places object will keep a relative position to surface."
+        },
+        "*customRotation*": {
+          "description": "Custom rotation in degrees applied after basic orientation"
+        },
+        "*faceCamera*": {
+          "description": "Orient the object toward the camera's position."
+        }
+      }
+    },
+    "stretchable": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/stretchable.html",
+      "props": {
+        "mode": {
+          "description": "Stretch mode: `\"scale\"` for uniform scaling, `\"dimensions\"` for axis-specific scaling."
+        },
+        "dimensionAxes": {
+          "description": "Axes allowed for non-uniform scaling when `mode: \"dimensions\"`."
+        },
+        "maxSize": {
+          "description": "Maximum allowed size multiplier applied to the original scale of the object."
+        },
+        "minSize": {
+          "description": "Minimum allowed size multiplier applied to the original scale of the object."
+        },
+        "maxBoxTouchDistance": {
+          "description": "Distance (in meters) within which a gesture must be to consider the object’s bounding box as “touching.”"
+        },
+        "maxCornerSelectDistance": {
+          "description": "Distance threshold for selecting the nearest corner of the bounding box. Looser than `maxBoxTouchDistance`."
+        }
+      }
+    },
+    "vr-interactive": {
+      "url": "https://sds.spatialhub.cz/ar-vr-components/vr-interactive.html",
+      "props": {
+        "enabledButtons": {
+          "description": "Controller buttons that will trigger interaction with the object"
+        },
+        "clickAnimation": {
+          "description": "Whether to animate the object when clicked"
+        },
+        "highlightEnabled": {
+          "description": "Whether to show visual highlighting when pointing at the object"
+        },
+        "highlightColor": {
+          "description": "Color of the highlight effect"
+        },
+        "highlightOpacity": {
+          "description": "Opacity of the highlight effect (0.0-1.0)"
+        },
+        "borderWidth": {
+          "description": "Width of the highlight border"
+        },
+        "scaleOnClick": {
+          "description": "Scale factor applied to the object when clicked (0.9 = 90% of size)"
+        }
+      }
+    },
+    "fly": {
+      "url": "https://sds.spatialhub.cz/game-components/fly.html",
+      "props": {
+        "idleClipName": {
+          "description": "Name of the animation clip used when the character is idle."
+        },
+        "flyClipName": {
+          "description": "Name of the animation clip used when the character is flying."
+        },
+        "sprintClipName": {
+          "description": "Name of the animation clip used when the character is sprinting."
+        },
+        "keyUp": {
+          "description": "Key used to move the character forward/up."
+        },
+        "keyDown": {
+          "description": "Key used to move the character backward/down."
+        },
+        "keyLeft": {
+          "description": "Key used to move the character left."
+        },
+        "keyRight": {
+          "description": "Key used to move the character right."
+        },
+        "keyAscend": {
+          "description": "Key used to move the character upward while flying."
+        },
+        "keyDescend": {
+          "description": "Key used to move the character downward while flying."
+        },
+        "allowGravity": {
+          "description": "If true, gravity affects the character when not flying."
+        },
+        "speed": {
+          "description": "Defines the player's base flying speed."
+        },
+        "rotationSpeed": {
+          "description": "Defines the turning speed."
+        },
+        "ascendSpeed": {
+          "description": "Speed when ascending (moving up). When `0`, falls back to `speed`."
+        },
+        "descendSpeed": {
+          "description": "Speed when descending (moving down). When `0`, falls back to `speed`."
+        },
+        "horizontalSpeed": {
+          "description": "Speed when dodging horizontally to the sides. When `0`, falls back to `speed`."
+        },
+        "sprint": {
+          "description": "If true, the player can sprint when holding the sprintKey, increasing their speed to sprintSpeed."
+        },
+        "keySprint": {
+          "description": "Key used to sprint with the character."
+        },
+        "sprintSpeed": {
+          "description": "Defines the sprinting speed when the sprint mode is active."
+        },
+        "type": {
+          "description": "freeDirectionalFlight, autoForward, autoForwardFixedDirection. Defines the flying mode and how the player turns the character.",
+          "values": [
+            "freeDirectionalFlight",
+            "autoForward",
+            "autoForwardFixedDirection"
+          ]
+        },
+        "allowPitch": {
+          "description": "If true, the player can tilt the model up and down (change pitch)."
+        },
+        "autoLevelPitch": {
+          "description": "Determines whether the model automatically returns its pitch to a neutral (level) position after being tilted up or down. Only autoForward flight type can have the false value."
+        },
+        "maxPitchDeg": {
+          "description": "Maximum pitch angle in degrees the character can tilt up or down."
+        },
+        "pitchSpeed": {
+          "description": "How fast the pitch angle changes when the player tilts up or down."
+        },
+        "allowRoll": {
+          "description": "If true, the player can roll the model left or right (bank sideways)."
+        },
+        "autoLevelRoll": {
+          "description": "Determines whether the model automatically returns its roll (bank angle) to a neutral, level position after being tilted left or right. Only autoForward flight type can have the false value."
+        },
+        "maxRollDeg": {
+          "description": "Maximum roll angle in degrees the character can tilt left or right."
+        },
+        "rollSpeed": {
+          "description": "How fast the roll angle changes when the player banks left or right."
+        },
+        "forwardOffsetAngle": {
+          "description": "The angular offset (in degrees) that defines how much the model’s logical forward direction differs from its visual or model-space forward axis. In other words, it specifies how far the character’s or object’s “forward” (as understood by the user or game logic) is rotated relative to the model’s default orientation in the 3D scene."
+        },
+        "canMoveVertically": {
+          "description": "If false, the character cannot move up/down (ascend/descend, pitch climb, or vertical dodging)."
+        },
+        "canMoveHorizontally": {
+          "description": "If false, the character cannot move/turn left and right."
+        }
+      }
+    },
+    "game-view": {
+      "url": "https://sds.spatialhub.cz/game-components/game-view.html",
+      "props": {
+        "target": {
+          "description": "Specifies the entity that the camera should follow."
+        },
+        "height": {
+          "description": "Sets the vertical height of the camera above the target entity."
+        },
+        "distance": {
+          "description": "Defines the horizontal distance between the camera and the target."
+        },
+        "tilt": {
+          "description": "Controls the vertical angle of the camera in degrees, tilting it toward the target."
+        },
+        "type": {
+          "description": "Selects the camera mode and behavior.",
+          "values": [
+            "thirdPersonFixed",
+            "thirdPersonFollow",
+            "fixed",
+            "quarterTurn"
+          ]
+        },
+        "zoom": {
+          "description": "Enables or disables zooming with the mouse wheel."
+        },
+        "zoomSpeed": {
+          "description": "Defines how fast the camera moves when zooming in or out."
+        },
+        "minDistance": {
+          "description": "Sets the minimum allowed horizontal distance from the target or start position."
+        },
+        "maxDistance": {
+          "description": "Sets the maximum allowed horizontal distance from the target or start position."
+        },
+        "minHeight": {
+          "description": "Sets the minimum allowed height of the camera."
+        },
+        "maxHeight": {
+          "description": "Sets the maximum allowed height of the camera."
+        },
+        "minTilt": {
+          "description": "Camera tilt in degrees when fully zoomed in (at `minDistance`). Optional; when set with `maxTilt`, tilt is interpolated across the zoom range instead of staying fixed at `tilt`."
+        },
+        "maxTilt": {
+          "description": "Camera tilt in degrees when fully zoomed out (at `maxDistance`). Optional; pairs with `minTilt`."
+        },
+        "rotationSpeed": {
+          "description": "Defines how fast the camera rotates between 90-degree steps."
+        },
+        "keyTurnLeft": {
+          "description": "Defines the key used to rotate the camera 90 degrees to the left."
+        },
+        "keyTurnRight": {
+          "description": "Defines the key used to rotate the camera 90 degrees to the right."
+        },
+        "position": {
+          "description": "Sets the initial position of the camera in the scene."
+        },
+        "rotation": {
+          "description": "Sets the initial rotation of the camera in degrees."
+        }
+      }
+    },
+    "npc-walk": {
+      "url": "https://sds.spatialhub.cz/game-components/npc-walk.html",
+      "props": {
+        "walkClipName": {
+          "description": "Name of the animation clip used when the NPC is walking."
+        },
+        "idleClipName": {
+          "description": "Name of the animation clip used when the NPC is idle."
+        },
+        "speed": {
+          "description": "Movement speed of the NPC in units per second."
+        },
+        "altitude": {
+          "description": "If `altitude` is true, the character adjusts its height to reach the target’s exact position."
+        },
+        "pauseAtPoints": {
+          "description": "Duration (in seconds) the NPC waits after reaching each point."
+        },
+        "waitBeforeStart": {
+          "description": "Delay (in seconds) before the NPC begins moving when initialized."
+        },
+        "horizontalPointTolerance": {
+          "description": "Tolerance distance on the X and Z axes to consider the NPC has reached the target position. Used when altitude is false."
+        },
+        "verticalPointTolerance": {
+          "description": "3D tolerance distance (X, Y, Z) to consider the NPC has reached the target position. Used when altitude is true."
+        },
+        "allowRotation": {
+          "description": "When true, it allows the NPC to rotate smoothly in the direction of movement."
+        },
+        "rotationSpeed": {
+          "description": "Speed at which the NPC rotates toward its walking direction (degrees per second)."
+        },
+        "type": {
+          "description": "Defines how the character moves.",
+          "values": [
+            "randomMoving",
+            "points"
+          ]
+        },
+        "points": {
+          "description": "Array of positions the NPC walks through in order."
+        },
+        "cyclePath": {
+          "description": "If true, the NPC loops back to the first point after reaching the last one, forming a continuous cycle."
+        },
+        "randomizePointsOrder": {
+          "description": "If true, the NPC visits defined points in a random sequence instead of the defined order."
+        },
+        "stopAtLastPoint": {
+          "description": "If true, the NPC stops moving after reaching the last point in the sequence. Forces `randomizePointsOrder` to false."
+        },
+        "xMin": {
+          "description": "Minimum allowed position along the X-axis."
+        },
+        "xMax": {
+          "description": "Maximum allowed position along the X-axis."
+        },
+        "zMin": {
+          "description": "Minimum allowed position along the Z-axis."
+        },
+        "zMax": {
+          "description": "Maximum allowed position along the Z-axis."
+        },
+        "yMin": {
+          "description": "Minimum allowed position along the Y-axis. Applied only when `altitude` is true."
+        },
+        "yMax": {
+          "description": "Maximum allowed position along the Y-axis. Applied only when `altitude` is true."
+        }
+      }
+    },
+    "walk": {
+      "url": "https://sds.spatialhub.cz/game-components/walk.html",
+      "props": {
+        "walkClipName": {
+          "description": "Name of the animation clip used when the character is walking."
+        },
+        "idleClipName": {
+          "description": "Name of the animation clip used when the character is idle."
+        },
+        "sprintClipName": {
+          "description": "Name of the animation clip used when the character is sprinting."
+        },
+        "turnType": {
+          "description": "Defines the walking mode and how the player turns and moves.",
+          "values": [
+            "smoothTurn",
+            "stepTurnCardinal",
+            "stepTurnDiagonal"
+          ]
+        },
+        "autoWalk": {
+          "description": "If true, the player will automatically start walking forward without input."
+        },
+        "targetWalk": {
+          "description": "If true, enables point-and-click movement: the character walks toward the location where the player clicks."
+        },
+        "speed": {
+          "description": "Defines the player's base walking speed."
+        },
+        "rotationSpeed": {
+          "description": "Defines the turning speed for smoothTurn mode."
+        },
+        "sprint": {
+          "description": "If true, the player can sprint when holding the keySprint, increasing their speed to sprintSpeed."
+        },
+        "keySprint": {
+          "description": "Key used to sprint with the character."
+        },
+        "sprintSpeed": {
+          "description": "Defines the sprinting speed when the sprint mode is active."
+        },
+        "keyUp": {
+          "description": "Key used to move the character forward."
+        },
+        "keyDown": {
+          "description": "Key used to move the character backward."
+        },
+        "keyLeft": {
+          "description": "Key used to move the character left."
+        },
+        "keyRight": {
+          "description": "Key used to move the character right."
+        },
+        "startMovingDirection": {
+          "description": "Defines the initial logical direction for step turns. Important for alignment in grid-based movement.",
+          "values": [
+            "up",
+            "down",
+            "left",
+            "right"
+          ]
+        },
+        "forwardOffsetAngle": {
+          "description": "The angular offset (in degrees) that defines how much the model’s logical forward direction differs from its visual or model-space forward axis. In other words, it specifies how far the character’s or object’s “forward” (as understood by the user or game logic) is rotated relative to the model’s default orientation in the 3D scene."
+        }
+      }
+    }
+  }
+}
