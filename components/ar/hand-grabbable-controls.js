@@ -31,6 +31,9 @@ AFRAME.registerComponent("hand-grabbable-controls", {
       size: 0.04,
     });
 
+    // All grabbable entities the hand is currently in. The hand grabs `collidedEl`, which is one of them.
+    this.touchedEls = new Set();
+
     this.auxMatrix = new THREE.Matrix4();
     this.auxQuaternion = new THREE.Quaternion();
     this.auxQuaternion2 = new THREE.Quaternion();
@@ -79,10 +82,11 @@ AFRAME.registerComponent("hand-grabbable-controls", {
 
   onCollisionStarted: function (evt) {
     var withEl = evt.detail.withEl;
-    if (this.collidedEl) {
+    if (!withEl.getAttribute("grabbable")) {
       return;
     }
-    if (!withEl.getAttribute("grabbable")) {
+    this.touchedEls.add(withEl);
+    if (this.collidedEl) {
       return;
     }
     this.collidedEl = withEl;
@@ -96,9 +100,17 @@ AFRAME.registerComponent("hand-grabbable-controls", {
     }
   },
 
-  onCollisionEnded: function () {
-    this.collidedEl = undefined;
-    if (this.grabbedEl) {
+  onCollisionEnded: function (evt) {
+    var withEl = evt.detail.withEl;
+    this.touchedEls.delete(withEl);
+    // The hand may have left another entity, e.g. a button inside of the grabbable one.
+    if (withEl !== this.collidedEl) {
+      return;
+    }
+    // Continue with another grabbable entity the hand is still in. It does not emit
+    // a new collision event.
+    this.collidedEl = Array.from(this.touchedEls).pop();
+    if (this.collidedEl || this.grabbedEl) {
       return;
     }
     this.grabbingObject3D = undefined;
