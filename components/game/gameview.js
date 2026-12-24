@@ -330,7 +330,7 @@ AFRAME.registerComponent("game-view", {
         if (this.thirdPersonFollow) return;
 
         if (this.fixed) {
-            this.updateCameraFixed();
+            this.setCameraPositionAndRotation();
             return;
         }
 
@@ -380,27 +380,6 @@ AFRAME.registerComponent("game-view", {
             return targetRotationY - offsetDeg;
         }
         return 0;
-    },
-
-    // fixed
-    updateCameraFixed() {
-        const pivot = this.cameraPosition;
-        const {height, distance} = this.data;
-
-        const rotY = this.cameraRotation.y;
-        const rotX = this.cameraRotation.x;
-
-        const offsetX = Math.sin(rotY) * distance;
-        const offsetZ = Math.cos(rotY) * distance;
-
-        this.applyTransform(
-            pivot.x + offsetX,
-            pivot.y + height,
-            pivot.z + offsetZ,
-            rotX,
-            rotY,
-            this.cameraRotation.z
-        );
     },
 
     // third-person-fixed

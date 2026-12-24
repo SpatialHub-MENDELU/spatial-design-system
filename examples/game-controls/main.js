@@ -132,7 +132,14 @@ async function runChecks() {
     const zoomed = getDistance();
     check("zoom: the wheel outside the scene scrolls the page", !wheel({ clientX: 10, clientY: 10 }) && getDistance() === zoomed);
 
+    get("camera").removeAttribute("game-view");
+    get("camera").setAttribute("game-view", "type: fixed; position: 1 8 10; rotation: -35 0 0");
+    await wait(100);
+    const { position: place, rotation } = get("camera").object3D;
+    check("fixed: the camera is in the given position and rotation", place.toArray().join() === "1,8,10" && Math.abs(rotation.x + 35 * Math.PI / 180) < 0.001);
+
     // 6. Removing
+    get("camera").setAttribute("game-view", "type: thirdPersonFixed; target: #walk; zoom: true");
     get("camera").removeAttribute("game-view");
     check("removed game-view does not block scrolling", !wheel({ clientX: canvas.left + 50, clientY: canvas.top + 50 }));
     get("walk").removeAttribute("walk");
