@@ -858,29 +858,45 @@
           "description": "Specifies the textbox's position."
         },
         "primary": {
-          "description": "Defines the primary color of the textbox (affecting text, background, icon background)."
+          "description": "Color of the border and the cursor of the activated textbox. If empty, it is chosen by the `variant`."
         },
         "variant": {
-          "description": "Sets the button's color scheme mode, either \"light\" or \"dark,\" for visual theme consistency.",
+          "description": "Color scheme of the textbox and its keyboard. If empty, it is light.",
           "values": [
             "light",
             "dark"
           ]
         },
         "isactivated": {
-          "description": "Specifies whether the textbox is activated."
+          "description": "Whether the textbox is activated, so the keyboard is shown."
         },
         "bordercolor": {
-          "description": "Specifies the color of the textbox's border."
+          "description": "Color of the border of the activated textbox. If empty, `primary` is used."
         },
         "textcolor": {
-          "description": "Specifies the color of the textbox's text."
+          "description": "Color of the text. If empty, it is black, or white in the dark variant."
         },
         "label": {
-          "description": "Specifies the text of the textbox's label."
+          "description": "Text shown while the textbox is empty."
         },
-        "useSystemKeyboard": {
-          "description": "Specifies whether to use the system keyboard."
+        "width": {
+          "description": "Width in metres. If `0`, it is given by the `size`. A longer text is scrolled."
+        },
+        "font": {
+          "description": "URL of a font (ttf, otf or woff), for example to support other alphabets."
+        },
+        "keyboardplacement": {
+          "description": "`user` shows the keyboard in front of the user, `textbox` shows it below the textbox.",
+          "values": [
+            "user",
+            "textbox"
+          ]
+        },
+        "keyboarddistance": {
+          "description": "Distance of the keyboard from the user in metres, for `keyboardplacement=\"user\"`."
+        },
+        "usesystemkeyboard": {
+          "description": "Uses the keyboard of the headset, if it is supported."
         }
       }
     }
@@ -1016,6 +1032,12 @@
         },
         "deadzone": {
           "description": "Thumbstick deadzone (0-1, ignores small stick movements)"
+        },
+        "fly": {
+          "description": "If `true`, the off hand thumbstick also moves the user up and down"
+        },
+        "flySpeed": {
+          "description": "Speed of flying up and down in meters per second. If `0`, `speed` is used"
         }
       }
     },
@@ -1442,6 +1464,9 @@
             "quarterTurn"
           ]
         },
+        "cameraOffsetAngle": {
+          "description": "Angle in degrees by which the camera is rotated around the target. `auto` uses `forwardOffsetAngle` of `walk` or `fly`, so the camera is behind the character."
+        },
         "zoom": {
           "description": "Enables or disables zooming with the mouse wheel."
         },
@@ -1560,6 +1585,9 @@
         },
         "minSlowdownSpeed": {
           "description": "Minimum speed (in units per second) the NPC slows down to when approaching a point where it stops."
+        },
+        "crossFadeDuration": {
+          "description": "Duration (in seconds) of the transition between the animations."
         },
         "xMin": {
           "description": "Minimum allowed position along the X-axis."
