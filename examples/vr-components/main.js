@@ -189,7 +189,7 @@ scene.innerHTML = `
 <a-entity id="rig" position="0 0 0">
   <a-camera id="camera"></a-camera>
   <a-entity id="movementController" controller-movement="mainHand: left; speed: 2; mode: controller"></a-entity>
-  <a-entity id="teleportController" controller-teleport="hand: right; button: trigger"></a-entity>
+  <a-entity id="teleportController" controller-teleport="hand: right; button: trigger; cameraHeight: 1"></a-entity>
 </a-entity>
 `;
 

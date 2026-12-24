@@ -159,13 +159,19 @@ async function checkKeyboard() {
 
     // Headset
     const session = scene.xrSession;
-    scene.xrSession = { interactionMode: "world-space" };
+    scene.xrSession = { interactionMode: "world-space", inputSources: [] };
     camera.position.set(0, 1.6, 0);
     camera.rotation.set(0, 0, 0);
     keyboard("large").open();
     const center = () => keyboardInView("large").center;
     const start = center();
     check("keyboard in a headset: below the eyes, 0.3 m from them", near(start.distanceTo(new THREE.Vector3(0, 1.6, 0)), 0.3) && near(start.y, 1.45) && start.z < 0, start.toArray());
+    scene.xrSession.inputSources.push({ gripSpace: {} });
+    keyboard("large").tick(0, 100);
+    const distance = center().distanceTo(new THREE.Vector3(0, 1.6, 0));
+    check("keyboard with controllers: farther, so that they can point at it", near(distance, 0.6), distance);
+    scene.xrSession.inputSources.length = 0;
+    keyboard("large").tick(0, 100);
     const pitch = pitchOf("large");
     check("keyboard in a headset: faces the eyes", near(pitch, -30, 0.1), pitch);
     camera.rotation.set(-0.6, 0.3, 0, "YXZ");

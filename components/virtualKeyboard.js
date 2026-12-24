@@ -26,6 +26,9 @@ const WIDTH = 10 * KEY_DISTANCE;
 const HEIGHT = 4 * KEY_DISTANCE;
 
 // Placement in front of the user
+const DISTANCE = 0.3; // Within reach of a finger
+// Controllers are held in front of the body. They would be behind a closer keyboard and could not point at it.
+const CONTROLLER_DISTANCE = 0.6;
 const VIEW_ANGLE = THREE.MathUtils.degToRad(45); // How wide the user sees the keyboard
 const HEADSET_PITCH = THREE.MathUtils.degToRad(30); // Below the horizon, as if held in hands
 const MAX_SCREEN_WIDTH = 0.95;
@@ -51,8 +54,8 @@ AFRAME.registerComponent("virtualKeyboard", {
   schema: {
     // user = in front of the user, textbox = below the textbox
     placement: { type: "string", default: "user", oneOf: ["user", "textbox"] },
-    // From the user in metres, only for the placement `user`
-    distance: { type: "number", default: 0.3, min: 0.1 },
+    // From the user in metres, only for the placement `user`. 0 = by the device.
+    distance: { type: "number", default: 0, min: 0 },
     // From the textbox, only for the placement `textbox`
     position: { type: "vec3", default: { x: 0, y: -0.8, z: 0 } },
     isCaps: { type: "boolean", default: false },
@@ -254,13 +257,20 @@ AFRAME.registerComponent("virtualKeyboard", {
     return !!session && session.interactionMode !== "screen-space";
   },
 
+  getDistance() {
+    if (this.data.distance > 0) return this.data.distance;
+    const sources = this.isHeadset() ? [...this.el.sceneEl.xrSession.inputSources] : [];
+    const hasControllers = sources.some(({ hand, gripSpace }) => !hand && gripSpace);
+    return hasControllers ? CONTROLLER_DISTANCE : DISTANCE;
+  },
+
   getWidthInView() {
-    return 2 * this.data.distance * Math.tan(VIEW_ANGLE / 2);
+    return 2 * this.getDistance() * Math.tan(VIEW_ANGLE / 2);
   },
 
   // On a phone or a computer, the keyboard is at the bottom of the screen without any delay
   placeForScreen(camera) {
-    const { distance } = this.data;
+    const distance = this.getDistance();
     const { elements } = camera.projectionMatrix;
     const screenWidth = (2 * distance) / elements[0];
     const screenHeight = (2 * distance) / elements[5];
@@ -297,7 +307,7 @@ AFRAME.registerComponent("virtualKeyboard", {
     }
 
     quaternion.setFromEuler(euler.set(-HEADSET_PITCH, this.yaw, 0));
-    position.copy(this.userPosition).add(direction.set(0, 0, -this.data.distance).applyQuaternion(quaternion));
+    position.copy(this.userPosition).add(direction.set(0, 0, -this.getDistance()).applyQuaternion(quaternion));
     scale.setScalar(this.getWidthInView() / WIDTH);
   },
 });

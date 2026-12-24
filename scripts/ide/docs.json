@@ -893,7 +893,7 @@
           ]
         },
         "keyboarddistance": {
-          "description": "Distance of the keyboard from the user in metres, for `keyboardplacement=\"user\"`."
+          "description": "Distance of the keyboard from the user in metres, for `keyboardplacement=\"user\"`. If `0`, it is 0.3 m, and 0.6 m with controllers, because they could not point at a closer one."
         },
         "usesystemkeyboard": {
           "description": "Uses the keyboard of the headset, if it is supported."
@@ -1054,7 +1054,7 @@
           "description": "Controller button to activate teleport"
         },
         "cameraHeight": {
-          "description": "Height offset applied after teleporting (in meters)"
+          "description": "Added to the height of the surface after teleporting (in meters). Keep `0`, the headset already knows the height of the user. Set it only if the scene uses `xr=\"requestReferenceSpace: local\"`"
         },
         "interactionClass": {
           "description": "CSS class of the surfaces, or of a group with the surfaces"

@@ -20,7 +20,9 @@ AFRAME.registerComponent("controller-teleport", {
     enabled: { type: "boolean", default: true },
     hand: { type: "string", default: "right", oneOf: ["left", "right"] },
     button: { type: "string", default: "trigger", oneOf: ["trigger", "grip", "a", "b", "x", "y"] },
-    cameraHeight: { type: "number", default: 1 },
+    // Added to the height of the surface. The height of the user is already in the pose of the headset, unless
+    // the scene uses the reference space `local`.
+    cameraHeight: { type: "number", default: 0 },
     interactionClass: { type: "string", default: "teleportable" },
   },
 

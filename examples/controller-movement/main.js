@@ -24,6 +24,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const results = [];
 const check = (label, condition, detail = "") => results.push({ label: !condition && detail !== "" ? `${label}: ${detail}` : label, ok: !!condition });
 
+const near = (a, b) => Math.abs(a - b) < 1e-3;
 const rig = () => get("rig").object3D;
 const component = () => get("movement").components["controller-movement"];
 const set = (value) => get("movement").setAttribute("controller-movement", value);
@@ -105,6 +106,17 @@ async function runChecks() {
     position = hold("right", 0, -1);
     check("works with controllers created later", isAt(position, 0, 2, 0), position.toArray());
     reset();
+
+    // The ray points where the device says, not where its grip does
+    const { xrSession, frame } = scene;
+    const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 4);
+    scene.xrSession = { inputSources: [{ handedness: "right", gripSpace: "grip", targetRaySpace: "ray" }] };
+    scene.frame = { getPose: (space, base) => (space === "ray" && base === "grip" ? { transform: { position: { x: 0, y: 0.01, z: -0.05 }, orientation: tilt } } : null) };
+    get("rig").components.controllers.tick();
+    Object.assign(scene, { xrSession, frame });
+    const { origin, direction } = get("rightHand").getAttribute("raycaster");
+    check("the ray is the one of the device", near(direction.y, -Math.SQRT1_2) && near(direction.z, -Math.SQRT1_2) && near(origin.z, -0.05), JSON.stringify({ origin, direction }));
+
     set("smoothing: 0.1");
     scene.play();
 }
