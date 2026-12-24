@@ -1,338 +1,303 @@
 import AFRAME from "aframe";
-import { VARIANT_DARK_COLOR, VARIANT_LIGHT_COLOR } from "../utils/colors.js"
-import { createRoundedSquareShape, createRoundedRectShape} from "../utils/utils.js"
+import "aframe-troika-text";
+import "./position.js";
+import { VARIANT_DARK_COLOR, VARIANT_LIGHT_COLOR } from "../utils/colors.js";
+import { createRoundedRectShape } from "../utils/utils.js";
 
-AFRAME.registerComponent('virtualKeyboard', {
+const { THREE } = AFRAME;
+
+const LETTERS = [
+  ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
+  ["CPS", "a", "s", "d", "f", "g", "h", "j", "k", "l"],
+  ["^", "z", "x", "c", "v", "b", "n", "m", "DEL"],
+  ["123", "SPACE", "<", ">"],
+];
+const SYMBOLS = [
+  ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+  ["-", "/", ":", ";", "(", ")", "$", "&", "@", '"'],
+  [".", ",", "?", "!", "'", "#", "+", "%", "DEL"],
+  ["ABC", "SPACE", "<", ">"],
+];
+
+const KEY_SIZE = 0.2;
+const KEY_DISTANCE = 0.225;
+const SPACE_KEYS = 7; // Width of the space bar in keys
+const WIDTH = 10 * KEY_DISTANCE;
+const HEIGHT = 4 * KEY_DISTANCE;
+
+// Placement in front of the user
+const VIEW_ANGLE = THREE.MathUtils.degToRad(45); // How wide the user sees the keyboard
+const HEADSET_PITCH = THREE.MathUtils.degToRad(30); // Below the horizon, as if held in hands
+const MAX_SCREEN_WIDTH = 0.95;
+const MAX_SCREEN_HEIGHT = 0.45;
+const SCREEN_MARGIN = 0.03;
+// In a headset, the keyboard waits until the user really turns or moves away
+const FOLLOW_ANGLE = THREE.MathUtils.degToRad(35);
+const FOLLOW_DISTANCE = 0.2;
+const FOLLOW_SPEED = 5;
+
+const position = new THREE.Vector3();
+const direction = new THREE.Vector3();
+const scale = new THREE.Vector3();
+const quaternion = new THREE.Quaternion();
+const euler = new THREE.Euler(0, 0, 0, "YXZ");
+const matrix = new THREE.Matrix4();
+const parentInverse = new THREE.Matrix4();
+
+// Keyboard of a textbox, opened while the textbox is activated
+AFRAME.registerComponent("virtualKeyboard", {
+  dependencies: ["textbox"],
+
   schema: {
-    position: {type: 'vec3', default: {x: 0.2, y: -0.83, z: 0}},
-    isCaps: { type: 'boolean', default: false },
-    isShift: { type: 'boolean', default: false },
-    variant: { type: 'string', default: '' },
+    // user = in front of the user, textbox = below the textbox
+    placement: { type: "string", default: "user", oneOf: ["user", "textbox"] },
+    // From the user in metres, only for the placement `user`
+    distance: { type: "number", default: 0.3, min: 0.1 },
+    // From the textbox, only for the placement `textbox`
+    position: { type: "vec3", default: { x: 0, y: -0.8, z: 0 } },
+    isCaps: { type: "boolean", default: false },
+    isShift: { type: "boolean", default: false },
   },
 
   init() {
-    this.data.inputElement = this.el.components.textbox.data.inputElement // Input element from the textbox
-    this.setFirstLayout();
-    this.keyboardVisibility();
-    this.changeVariant();
+    this.keyboard = null;
+    this.isSymbols = false;
+    this.userPosition = new THREE.Vector3();
+    this.yaw = 0;
+    this.isPlaced = false;
+    this.isFollowing = false;
+
+    this.onActivated = this.onActivated.bind(this);
+    this.el.addEventListener("is-textbox-activated", this.onActivated);
+    if (this.el.components.textbox?.isActive) this.open();
   },
 
   update(oldData) {
-    // Dont execute update for the first time, all initial functionality is in init()
-    if(!oldData.isCaps) return
-
-    // Checking which properties have changed and executing the appropriate functions
-    const changedProperties = Object.keys(this.data).filter(property => this.data[property] !== oldData[property])
-    changedProperties.forEach(property => {
-      switch(property){
-        case 'variant':
-          //
-          break
-        case 'isCaps':
-          //
-          break
-        case 'isShift':
-          //
-          break
-        default:
-          break;
-      }
-    })
+    if (!this.keyboard) return;
+    if (this.data.placement !== oldData.placement) {
+      this.open();
+    } else if (this.data.isCaps !== oldData.isCaps || this.data.isShift !== oldData.isShift) {
+      this.updateLetters();
+    }
   },
 
-  changeVariant() {
-    this.el.setAttribute('textbox', 'variant', this.el.getAttribute("variant"));	
+  remove() {
+    this.el.removeEventListener("is-textbox-activated", this.onActivated);
+    this.close();
   },
 
-  setFirstLayout() {
-    this.clearKeyboard();
-    const keysLayoutFirst = [
-      ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
-      ['CPS', 'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
-      ['^', 'z', 'x', 'c', 'v', 'b', 'n', 'm', 'DEL'],
-      ['123', 'SPACE']
-    ];
-    
-    this.createKeyboardLayout(keysLayoutFirst);
+  onActivated(event) {
+    if (event.target !== this.el) return;
+    if (event.detail.isActivated && !this.el.components.textbox.usesSystemKeyboard()) {
+      this.isSymbols = false;
+      this.open();
+    } else this.close();
   },
 
-  setSecondLayout() {
-    this.clearKeyboard();
-    const keysLayoutSecond = [
-      ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
-      ['-', '/', ':', ';', '(', ')', '$', '&', '@', '"'],
-      ['.', ',', '?', '!', '\'', '#', '+', '%', 'DEL'],
-      ['ABC', 'SPACE']
-    ];
-    this.createKeyboardLayout(keysLayoutSecond);
+  close() {
+    this.keyboard?.remove();
+    this.keyboard = null;
   },
 
-  clearKeyboard() {
-    const existingKeys = this.el.querySelectorAll('.sds-key');
-    existingKeys.forEach(key => key.parentNode.removeChild(key));
-  },
+  /* ---------- keys ---------- */
 
-  createKeyboardLayout(layout) {
-    const keyboard = document.createElement('a-entity');
-    keyboard.setAttribute('id', 'keyboard');
+  open() {
+    this.close();
+    this.isPlaced = false;
+
+    this.keyboard = document.createElement("a-entity");
     // A click between the keys must not get to the textbox, which would close the keyboard
-    keyboard.classList.add('clickable');
-    keyboard.setAttribute('billboard', {value: true})
-    keyboard.setAttribute('auto-scale', {value: true})
-    // keyboard.setAttribute('fit-into-fov', {percentage: 40})
+    this.keyboard.classList.add("sds-keyboard", "clickable");
+    this.panel = document.createElement("a-entity");
+    this.keyboard.appendChild(this.panel);
 
-    // Creating the function for keys creation
-    const createKey = (key, xPos, yPos, size) => {
-      let keyShape;
-      const keySize = 0.1 * size;
-      const borderRadius = 0.04;
-      const keyEl = document.createElement('a-entity');
-
-      if (key === 'SPACE') {
-        xPos += 0.68;
-        keyShape = createRoundedRectShape(1.56 * size, 2 * keySize, borderRadius);
-      } else {
-        keyShape = createRoundedSquareShape(keySize, borderRadius)
-      }
-
-      // Creating the key mesh
-        const keyGeometry = new AFRAME.THREE.ShapeGeometry(keyShape);
-        const keyMaterial = new AFRAME.THREE.MeshBasicMaterial({
-          color: this.el.getAttribute("variant") === 'dark' ? VARIANT_DARK_COLOR : 'white'
-        })
-        const keyMesh = new AFRAME.THREE.Mesh(keyGeometry, keyMaterial)
-
-      // Creating the shadowBox mesh
-      const shadowGeometry = new AFRAME.THREE.ShapeGeometry(keyShape);
-      const shadowMaterial = new AFRAME.THREE.MeshBasicMaterial({
-        color: this.el.getAttribute("variant") === 'dark' ? VARIANT_DARK_COLOR : VARIANT_LIGHT_COLOR,
-        opacity: 0.5,
-        transparent: true
-      })
-      const shadowMesh = new AFRAME.THREE.Mesh(shadowGeometry, shadowMaterial)
-      const moveButtonCoef = keySize / 7;
-      shadowMesh.position.set(moveButtonCoef, -moveButtonCoef, -0.005);
-
-        keyEl.setAttribute('class', 'sds-key');
-        keyEl.setAttribute('position', `${this.data.position.x + xPos} ${this.data.position.y + yPos} ${this.data.position.z}`);
-        keyEl.setAttribute('visible', false);
-
-        keyEl.setObject3D('key', keyMesh)
-        keyEl.setObject3D('shadow', shadowMesh)
-        keyboard.appendChild(keyEl);
-
-        keyEl.setAttribute('material', `opacity: 0; transparent: true`);
-
-        // Custom animation for the keys
-        keyEl.setAttribute('animation__opacity', {
-            property: 'material.opacity',
-            startEvents: 'animate-opacity-in', // Custom events to trigger animations
-            stopEvents: 'animate-opacity-out',
-            to: 1,
-            dur: 250,
-            easing: 'easeInOutQuad'
-        });
-
-        const textEl = document.createElement('a-text');
-        const textElValue = key === 'SPACE' ? ' ' : key === 'DEL' ? 'DEL' : key;
-        textEl.setAttribute('value', textElValue);
-        textEl.setAttribute('align', 'center');
-        textEl.setAttribute('position', '0 0 0.0001');
-        textEl.setAttribute('width', 2 * size);
-        textEl.setAttribute('color', this.el.getAttribute("variant") === 'dark' ? 'white' : 'black');
-        textEl.setAttribute('visible', false)
-        textEl.classList.add('sds-key-text');
-        keyEl.appendChild(textEl);
-
-        keyEl.classList.add('clickable');
-        this.attachKeyListeners(keyEl, key, textElValue);
-    }
-
-    let yPos = 0.4;
-    layout.forEach((row, rowIndex) => {
-    let xPos = -1.2 + (rowIndex > 1 ? (rowIndex - 1) * 0.11 : 0);
-
-    // 0.22 for each box with a key
-    const rowWidth = row.length * 0.22;
-
-    // Create invisible row background to not emit 'click-nothing' when missing the letter slightly
-    const rowBackground = document.createElement('a-plane');
-    rowBackground.setAttribute('class', 'sds-key-row-background');
-    rowBackground.setAttribute('position', `${this.data.position.x + xPos + rowWidth / 2 - 0.11} ${this.data.position.y + yPos} ${this.data.position.z - 0.01}`);
-    rowBackground.setAttribute('width', rowWidth);
-    rowBackground.setAttribute('height', 0.24); 
-    rowBackground.setAttribute('material', 'opacity: 0; transparent: true;');
-    keyboard.appendChild(rowBackground);
-
-    row.forEach((key) => {
-      createKey(key, xPos, yPos, 1);
-      xPos += 0.225;
-    });
-
-    yPos -= 0.225;
-  });
-
-    // Creating the arrows for moving the cursor
-    let arrowsXpos = -0.29
-    let arrowsYpos = 0.59
-    for (let arrow of ['<', '>']) {
-      createKey(arrow, arrowsXpos, arrowsYpos, 0.7)
-      arrowsXpos += 0.16
-    }
-
-    // Creating the keys of the keyboard
-    this.el.appendChild(keyboard);
-    this.data.keyboard = keyboard;
-    this.el.keyboard = keyboard;
-
-    // If the keyboard has been capsed or shifted before clicking on a diferent one, change the keys to uppercase
-    if(this.data.isCaps || this.data.isShift) this.changeKeysLowerUpperCase(true);
-  },
-
-  attachKeyListeners(keyElement, keyValue, textElementValue) {
-    // Creating input event to be later emitted to trigger input event in the textbox
-    const inputEvent = new Event('input', {
-      bubbles: true, 
-      cancelable: true,
-    });
-    this.data.inputEvent = inputEvent;
-
-    keyElement.addEventListener('click', () => {
-      if(this.data.keyboard.getAttribute('visible') === false) return;
-      this.data.lastPressedKey = keyValue;
-      this.el.emit('key-pressed', { value: keyValue })
-      switch (keyValue) {
-        case '<':
-          this.el.emit('moveCursor', { direction: 'left' });
-          break;
-        case '>':
-          this.el.emit('moveCursor', { direction: 'right' });
-          break;
-        case 'DEL':
-          this.deleteLastCharacter();
-          break;
-        case 'CPS':
-          this.toggleCapsLock();
-          break;
-        case '^':
-          this.toggleShift();
-          break;
-        case '123':
-          this.setSecondLayout();
-          break;
-        case 'ABC':
-          this.setFirstLayout();
-          break;
-        default:
-          this.addClickedCharacter(textElementValue);
-          break;
-      }
-    });
-  },
-
-  deleteLastCharacter(){
-    const textInput = this.el
-    const currentText = textInput.getAttribute('text').value;
-    
-    if(currentText === textInput.getAttribute('label')) return;
-    // Calling the input event to trigger functionality in textbox
-    this.data.lastPressedKey = 'DEL';
-    textInput.components.textbox.data.inputElement.dispatchEvent(this.data.inputEvent);
-  },
-
-  changeKeysLowerUpperCase(toUpperCase) {
-    this.el.querySelectorAll('.sds-key').forEach((keyEl) => {
-      const textEl = keyEl.querySelector('a-text');
-      const key = textEl.getAttribute('value');
-      // Only change letters, not special keys like 'DEL'
-      if (key.length === 1) {
-        textEl.setAttribute('value', toUpperCase ? key.toUpperCase() : key.toLowerCase());
-      }
-    });
-  },
-
-  toggleShift() {
-    this.data.isShift = !this.data.isShift;
-    this.changeKeysLowerUpperCase(this.data.isShift)
-  },
-
-  toggleCapsLock() {
-    this.data.isCaps = !this.data.isCaps;
-    this.changeKeysLowerUpperCase(this.data.isCaps)
-  },
-
-  addClickedCharacter(textElValue) {
-    const newChar =  this.data.isCaps || this.data.isShift ? textElValue.toUpperCase() : textElValue;
-
-    // Calling the input event to trigger functionality in textbox
-    this.data.lastPressedKey = newChar;
-    this.el.components.textbox.data.inputElement.dispatchEvent(this.data.inputEvent);
-
-    // Reseting all the keys to lowercase after shift case
-    if(this.data.isShift){
-      this.changeKeysLowerUpperCase(false);
-      this.data.isShift = false;
-    }
-  },
-
-  // Animating the keyboard visibility
-  animateKeyVisibility(visible) {
-    const keys = Array.from(this.data.keyboard.querySelectorAll('.sds-key'))
-    const texts = this.el.querySelectorAll('.sds-key-text');
-
-    texts.forEach(text => {
-      text.setAttribute('visible', visible)
-      text.object3D.visible = true;
-    })
-    keys.forEach(key => {
-      // Trigger animation based on visibility.
-      if (visible) {
-        key.emit('animate-opacity-in');
+    if (this.data.placement === "textbox") {
+      this.keyboard.setAttribute("billboard", "");
+      this.keyboard.setAttribute("auto-scale", "");
+      this.panel.object3D.position.copy(this.data.position);
     } else {
-        key.emit('animate-opacity-out');
+      this.keyboard.object3D.visible = false; // Until it is placed
     }
-    key.setAttribute('visible', visible);
-      key.object3D.visible = true;
-      visible ? key.classList.add('clickable') : key.classList.remove('clickable');
+
+    // Invisible, for the clicks between the keys
+    const background = document.createElement("a-entity");
+    background.classList.add("clickable");
+    background.setObject3D("mesh", new THREE.Mesh(
+      new THREE.PlaneGeometry(WIDTH, HEIGHT),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+    ));
+    background.object3D.position.z = -0.01;
+    this.panel.appendChild(background);
+
+    this.createKeys();
+    this.el.appendChild(this.keyboard);
+    this.updatePlacement(0);
+  },
+
+  createKeys() {
+    this.panel.querySelectorAll(".sds-key").forEach((key) => key.remove());
+    (this.isSymbols ? SYMBOLS : LETTERS).forEach((row, rowIndex) => {
+      const getWidth = (key) => (key === "SPACE" ? SPACE_KEYS : 1) * KEY_DISTANCE;
+      const y = HEIGHT / 2 - (rowIndex + 0.5) * KEY_DISTANCE;
+      let x = -row.reduce((sum, key) => sum + getWidth(key), 0) / 2;
+      row.forEach((key) => {
+        this.panel.appendChild(this.createKey(key, x + getWidth(key) / 2, y, getWidth(key) - KEY_DISTANCE + KEY_SIZE));
+        x += getWidth(key);
+      });
     });
+    this.updateLetters();
+  },
 
-    this.el.querySelectorAll('.sds-key-row-background').forEach(rowBackground => {
-      rowBackground.object3D.visible = true;
-      visible ? rowBackground.classList.add('clickable') : rowBackground.classList.remove('clickable');
-    });
+  createKey(key, x, y, width) {
+    const isDark = this.isDark();
+    const keyEl = document.createElement("a-entity");
+    keyEl.classList.add("sds-key", "clickable");
+    keyEl.dataset.key = key;
+    keyEl.object3D.position.set(x, y, 0);
 
-    },
+    const geometry = new THREE.ShapeGeometry(createRoundedRectShape(width, KEY_SIZE, 0.04));
+    keyEl.setObject3D("mesh", new THREE.Mesh(geometry, new THREE.MeshBasicMaterial()));
+    const shadow = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
+      color: isDark ? VARIANT_DARK_COLOR : VARIANT_LIGHT_COLOR, opacity: 0.5, transparent: true,
+    }));
+    shadow.position.set(KEY_SIZE / 14, -KEY_SIZE / 14, -0.005);
+    keyEl.setObject3D("shadow", shadow);
 
-  keyboardVisibility() {
-    // Remove all keyboards in the first run
-    Array.from(document.querySelectorAll('#keyboard')).forEach(keyboard => {
-      if(keyboard.parentElement !== this.el && keyboard.parentElement !== null) 
-      console.log('keyboard children', keyboard.children)
-      keyboard.parentElement.removeChild(keyboard);
-    })
-    // const keys = Array.from(this.data.keyboard.children)
-    // console.log('keys: ', keys);
-    // keys.forEach(key => {
-    //   key.setAttribute('visible', false);
-    //   key.object3D.visible = false;
-    // })
-    // Listening to the event from the textbox to animate the keyboard visibility
-    this.el.addEventListener('is-textbox-activated', (event) => { 
-      const keyboard = this.data.keyboard;  
-      if (event.detail.isActivated) {
-        this.setFirstLayout();
-        setTimeout(() => {
-          this.animateKeyVisibility(true);
-        }, 100)
-      } else {
-        // When keyboard is deactivated, check if keyboard exists before removing
-        if (keyboard && keyboard.parentElement) {
-          this.animateKeyVisibility(false);
-          setTimeout(() => {keyboard.parentElement.removeChild(keyboard);
-            this.data.keyboard = null;
-          }, 150)
-        }
+    if (key !== "SPACE") {
+      const textEl = document.createElement("a-troika-text");
+      textEl.setAttribute("troika-text", { value: key, color: isDark ? "white" : "black", fontSize: key.length > 1 ? 0.075 : 0.1 });
+      textEl.object3D.position.z = 0.003;
+      keyEl.appendChild(textEl);
+    }
+    keyEl.addEventListener("click", () => this.pressKey(key));
+    return keyEl;
+  },
+
+  isDark() {
+    return this.el.components.textbox?.data.variant === "dark";
+  },
+
+  isUpperCase() {
+    return this.data.isCaps !== this.data.isShift;
+  },
+
+  // Shows the letters as they will be written, and which modifiers are on
+  updateLetters() {
+    const isDark = this.isDark();
+    const color = isDark ? VARIANT_DARK_COLOR : "white";
+    const activeColor = isDark ? "#8A8A8A" : "#C4C4C4";
+    this.panel.querySelectorAll(".sds-key").forEach((keyEl) => {
+      const { key } = keyEl.dataset;
+      const isOn = (key === "CPS" && this.data.isCaps) || (key === "^" && this.data.isShift);
+      keyEl.getObject3D("mesh").material.color.set(isOn ? activeColor : color);
+      if (key.length === 1) {
+        keyEl.querySelector("a-troika-text").setAttribute("troika-text", "value", this.isUpperCase() ? key.toUpperCase() : key);
       }
     });
+  },
+
+  pressKey(key) {
+    const { textbox } = this.el.components;
+    this.el.emit("key-pressed", { value: key });
+    switch (key) {
+      case "<":
+        textbox.moveCursor(-1);
+        break;
+      case ">":
+        textbox.moveCursor(1);
+        break;
+      case "DEL":
+        textbox.deleteCharacter();
+        break;
+      case "CPS":
+        this.el.setAttribute("virtualKeyboard", "isCaps", !this.data.isCaps);
+        break;
+      case "^":
+        this.el.setAttribute("virtualKeyboard", "isShift", !this.data.isShift);
+        break;
+      case "123":
+      case "ABC":
+        this.isSymbols = key === "123";
+        this.createKeys();
+        break;
+      default:
+        textbox.insertText(key === "SPACE" ? " " : this.isUpperCase() ? key.toUpperCase() : key);
+        if (this.data.isShift) this.el.setAttribute("virtualKeyboard", "isShift", false);
+    }
+  },
+
+  /* ---------- placement in front of the user ---------- */
+
+  tick(time, delta) {
+    this.updatePlacement(Math.min(delta, 100) / 1000);
+  },
+
+  updatePlacement(seconds) {
+    const camera = this.el.sceneEl.camera;
+    if (!this.keyboard || this.data.placement !== "user" || !camera) return;
+
+    camera.updateWorldMatrix(true, false);
+    if (this.isHeadset()) this.placeForHeadset(camera, seconds);
+    else this.placeForScreen(camera);
+
+    // The keyboard is in the textbox, which has its own position, rotation and scale
+    const { object3D } = this.keyboard;
+    this.el.object3D.updateWorldMatrix(true, false);
+    parentInverse.copy(this.el.object3D.matrixWorld).invert();
+    matrix.compose(position, quaternion, scale).premultiply(parentInverse).decompose(object3D.position, object3D.quaternion, object3D.scale);
+    object3D.visible = true;
+    this.isPlaced = true;
+  },
+
+  isHeadset() {
+    const session = this.el.sceneEl.xrSession;
+    return !!session && session.interactionMode !== "screen-space";
+  },
+
+  getWidthInView() {
+    return 2 * this.data.distance * Math.tan(VIEW_ANGLE / 2);
+  },
+
+  // On a phone or a computer, the keyboard is at the bottom of the screen without any delay
+  placeForScreen(camera) {
+    const { distance } = this.data;
+    const { elements } = camera.projectionMatrix;
+    const screenWidth = (2 * distance) / elements[0];
+    const screenHeight = (2 * distance) / elements[5];
+    const size = Math.min(
+      this.getWidthInView() / WIDTH,
+      (screenWidth * MAX_SCREEN_WIDTH) / WIDTH,
+      (screenHeight * MAX_SCREEN_HEIGHT) / HEIGHT
+    );
+    camera.matrixWorld.decompose(position, quaternion, scale);
+    const y = -screenHeight * (0.5 - SCREEN_MARGIN) + (HEIGHT * size) / 2;
+    position.add(direction.set(0, y, -distance).applyQuaternion(quaternion));
+    scale.setScalar(size);
+  },
+
+  // In a headset, the keyboard stays still, so that keys can be hit while the head slightly moves
+  placeForHeadset(camera, seconds) {
+    camera.matrixWorld.decompose(position, quaternion, scale);
+    const yaw = euler.setFromQuaternion(quaternion).y;
+    const angle = Math.atan2(Math.sin(yaw - this.yaw), Math.cos(yaw - this.yaw));
+
+    if (!this.isPlaced) {
+      this.yaw = yaw;
+      this.userPosition.copy(position);
+      this.isFollowing = false;
+    } else {
+      const moved = position.distanceTo(this.userPosition);
+      if (Math.abs(angle) > FOLLOW_ANGLE || moved > FOLLOW_DISTANCE) this.isFollowing = true;
+      if (this.isFollowing) {
+        const part = 1 - Math.exp(-FOLLOW_SPEED * seconds);
+        this.yaw += angle * part;
+        this.userPosition.lerp(position, part);
+        if (Math.abs(angle) < 0.02 && moved < 0.01) this.isFollowing = false;
+      }
+    }
+
+    quaternion.setFromEuler(euler.set(-HEADSET_PITCH, this.yaw, 0));
+    position.copy(this.userPosition).add(direction.set(0, 0, -this.data.distance).applyQuaternion(quaternion));
+    scale.setScalar(this.getWidthInView() / WIDTH);
   },
 });
