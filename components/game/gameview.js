@@ -1,4 +1,4 @@
-import {isPositiveNumber, isValidGameKey, isValidValue} from "../../utils/gameUtils";
+import {isPositiveNumber, isTypingText, isValidGameKey, isValidValue} from "../../utils/gameUtils";
 import {MOVE_COMPONENTS} from "./gameConstants";
 
 AFRAME.registerComponent("game-view", {
@@ -99,13 +99,27 @@ AFRAME.registerComponent("game-view", {
     },
 
     bindKeyEvents() {
-        document.addEventListener("keydown", (e) => {
-            if (this.quarterTurn) this.handleQuarterTurnInput(e);
-        });
+        this.onKeyDown = (e) => {
+            if (this.quarterTurn && !isTypingText(e)) this.handleQuarterTurnInput(e);
+        };
+        this.onWheel = (e) => {
+            if (!this.zoom || !this.isTargetNeeded || !this.isOverScene(e)) return;
+            e.preventDefault(); // do not scroll the page at the same time
+            this.handleZoom(e);
+        };
+        document.addEventListener("keydown", this.onKeyDown);
+        document.addEventListener("wheel", this.onWheel, { passive: false });
+    },
 
-        document.addEventListener("wheel", (e) => {
-            if (this.zoom && this.isTargetNeeded) this.handleZoom(e);
-        });
+    remove() {
+        document.removeEventListener("keydown", this.onKeyDown);
+        document.removeEventListener("wheel", this.onWheel);
+    },
+
+    // By the position, because the scene can be covered by the user interface of the game
+    isOverScene({ clientX, clientY }) {
+        const { left, right, top, bottom } = this.el.sceneEl.canvas.getBoundingClientRect();
+        return clientX >= left && clientX <= right && clientY >= top && clientY <= bottom;
     },
 
     handleQuarterTurnInput(e) {

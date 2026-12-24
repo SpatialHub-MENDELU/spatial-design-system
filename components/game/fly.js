@@ -1,4 +1,4 @@
-import {doesGLTFAnimationExist, hasGLTFAnimations, isPositiveNumber, isValidGameKey, isValidValue} from "../../utils/gameUtils";
+import {doesGLTFAnimationExist, hasGLTFAnimations, isPositiveNumber, isTypingText, isValidGameKey, isValidValue} from "../../utils/gameUtils";
 
 
 AFRAME.registerComponent("fly", {
@@ -164,11 +164,19 @@ AFRAME.registerComponent("fly", {
     // GENERAL METHODS
 
     bindEvents() {
-        document.addEventListener("keydown", this.onKeyDown.bind(this));
-        document.addEventListener("keyup", this.onKeyUp.bind(this));
+        this.onKeyDown = this.onKeyDown.bind(this);
+        this.onKeyUp = this.onKeyUp.bind(this);
+        document.addEventListener("keydown", this.onKeyDown);
+        document.addEventListener("keyup", this.onKeyUp);
+    },
+
+    remove() {
+        document.removeEventListener("keydown", this.onKeyDown);
+        document.removeEventListener("keyup", this.onKeyUp);
     },
 
     onKeyDown(e) {
+        if (isTypingText(e)) return;
         const key = e.key.toLowerCase();
         if (key === this.keys.up && !this.movingForward) {
             this.movingForward = true
@@ -195,9 +203,7 @@ AFRAME.registerComponent("fly", {
             this.el.emit("fly-move-start", {direction: this.directionName.descend, speed: this.speed})
         }
         if (this.sprintEnabled && key === this.keys.sprint) {
-              if (this.freeDirectionalFlight) {
-                if (this.movingForward) this.isSprinting = true;
-            } else this.isSprinting = true
+            if (!this.freeDirectionalFlight || this.movingForward) this.setSprinting(true);
         }
     },
 
@@ -228,8 +234,8 @@ AFRAME.registerComponent("fly", {
             if (this.freeDirectionalFlight) this.el.emit("fly-move-stop", {direction: this.directionName.descend})
         }
         if (this.sprintEnabled) {
-            if (key === this.keys.sprint) this.isSprinting = false
-            if (this.freeDirectionalFlight && this.isSprinting && !this.movingForward) this.isSprinting = false
+            if (key === this.keys.sprint) this.setSprinting(false);
+            if (this.freeDirectionalFlight && !this.movingForward) this.setSprinting(false);
         }
     },
 
@@ -379,16 +385,11 @@ AFRAME.registerComponent("fly", {
         if (this.autoForward || this.autoForwardFixedDirection) this.setAnimation(this.animations.walk)
     },
 
-    setIsSprinting(value) {
-        if (value === true) {
-            if (this.freeDirectionalFlight && this.movingForward) this.isSprinting = true
-            if (this.autoForward || this.autoForwardFixedDirection) this.isSprinting = true
-            if (this.isSprinting) this.el.emit("fly-sprint-start", {speed: this.sprintSpeed})
-        } else {
-            if (this.freeDirectionalFlight && this.movingForward) this.isSprinting = false
-            if (this.autoForward || this.autoForwardFixedDirection) this.isSprinting = false
-            if (!this.isSprinting) this.el.emit("fly-sprint-stop")
-        }
+    setSprinting(isSprinting) {
+        if (this.isSprinting === isSprinting) return;
+        this.isSprinting = isSprinting;
+        if (isSprinting) this.el.emit("fly-sprint-start", {speed: this.sprintSpeed});
+        else this.el.emit("fly-sprint-stop");
     },
 
     setGravity() {

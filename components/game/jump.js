@@ -1,4 +1,4 @@
-import { doesGLTFAnimationExist, isPositiveNumber, isValidGameKey } from "../../utils/gameUtils";
+import { doesGLTFAnimationExist, isPositiveNumber, isTypingText, isValidGameKey } from "../../utils/gameUtils";
 
 // Contacts with a surface facing up at least this much (cosine of its slope) count as the ground: up to 60°
 const MIN_GROUND_NORMAL_Y = 0.5;
@@ -43,8 +43,7 @@ AFRAME.registerComponent("jump", {
 
     onKeyDown(e) {
         if (e.key.toLowerCase() !== this.data.keyJump.toLowerCase()) return;
-        // Do not jump when the user writes a text
-        if (e.target instanceof Element && e.target.closest("input, textarea, select, [contenteditable]")) return;
+        if (isTypingText(e)) return;
         if (e.key === " ") e.preventDefault(); // space scrolls the page
         this.jump();
     },

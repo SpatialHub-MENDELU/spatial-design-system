@@ -1,4 +1,4 @@
-import {doesGLTFAnimationExist, isPositiveNumber, isValidGameKey, isValidValue} from "../../utils/gameUtils";
+import {doesGLTFAnimationExist, isPositiveNumber, isTypingText, isValidGameKey, isValidValue} from "../../utils/gameUtils";
 
 AFRAME.registerComponent("walk", {
     schema: {
@@ -44,7 +44,6 @@ AFRAME.registerComponent("walk", {
         }
 
         this.scene = this.el.sceneEl;
-        this.camera = this.el.sceneEl.camera
 
         this.keys = {
             up: this.data.keyUp.toLowerCase(),
@@ -156,6 +155,8 @@ AFRAME.registerComponent("walk", {
         if (oldData.autoWalk !== this.data.autoWalk) this.autoWalk = this.data.autoWalk
         if (oldData.targetWalk !== this.data.targetWalk) {
             this.targetWalk = this.data.targetWalk
+            this.setTurnType();
+            this.reachTarget = true; // until the next click
         }
 
         // rotation offset
@@ -182,11 +183,10 @@ AFRAME.registerComponent("walk", {
     },
 
     setTurnType() {
-        if (this.targetWalk) return
-
         this.smoothTurn = false;
         this.stepTurnDiagonal = false;
         this.stepTurnCardinal = false
+        if (this.targetWalk) return
 
         switch (this.data.turnType) {
             case 'smoothTurn':
@@ -205,12 +205,29 @@ AFRAME.registerComponent("walk", {
     },
 
     bindEvents() {
-        document.addEventListener("keydown", this.onKeyDown.bind(this));
-        document.addEventListener("keyup", this.onKeyUp.bind(this));
-        document.addEventListener("click", this.onClick.bind(this));
+        this.onKeyDown = this.onKeyDown.bind(this);
+        this.onKeyUp = this.onKeyUp.bind(this);
+        this.onClick = this.onClick.bind(this);
+        document.addEventListener("keydown", this.onKeyDown);
+        document.addEventListener("keyup", this.onKeyUp);
+        document.addEventListener("click", this.onClick);
+    },
+
+    remove() {
+        document.removeEventListener("keydown", this.onKeyDown);
+        document.removeEventListener("keyup", this.onKeyUp);
+        document.removeEventListener("click", this.onClick);
+    },
+
+    setSprinting(isSprinting) {
+        if (this.isSprinting === isSprinting) return;
+        this.isSprinting = isSprinting;
+        if (isSprinting) this.el.emit("walk-sprint-start", {speed: this.sprintSpeed});
+        else this.el.emit("walk-sprint-stop");
     },
 
     onKeyDown(e) {
+        if (isTypingText(e)) return;
         const key = e.key.toLowerCase();
         if (key === this.keys.left && !this.movingLeft) {
             this.turnDirection = 'left';
@@ -232,13 +249,11 @@ AFRAME.registerComponent("walk", {
         }
         if (this.sprintEnabled && key === this.keys.sprint) {
             if (this.smoothTurn && this.movingForward) {
-                this.isSprinting = true;
+                this.setSprinting(true);
             }
             if (this.stepTurnDiagonal || this.stepTurnCardinal) {
-                if (this.movingForward || this.movingBackward || this.movingLeft || this.movingRight) this.isSprinting = true;
+                if (this.movingForward || this.movingBackward || this.movingLeft || this.movingRight) this.setSprinting(true);
             }
-
-            if (this.isSprinting) this.el.emit("walk-sprint-start", {speed: this.sprintSpeed});
         }
     },
 
@@ -264,17 +279,14 @@ AFRAME.registerComponent("walk", {
         }
 
         if (this.sprintEnabled) {
-            if (key === this.keys.sprint) this.isSprinting = false
-            if (this.smoothTurn) if (this.isSprinting && !this.movingForward) this.isSprinting = false;
-
-            if (!this.isSprinting) this.el.emit("walk-sprint-stop");
+            if (key === this.keys.sprint) this.setSprinting(false);
+            if (this.smoothTurn && !this.movingForward) this.setSprinting(false);
         }
 
     },
 
     onClick(e) {
-        if (this.targetWalk) {
-            this.setTargetPosition(e)
+        if (this.targetWalk && e.target === this.scene.canvas && this.setTargetPosition(e)) {
             this.el.emit("walk-move-start", {direction: this.directionName.target, speed: this.speed, targetPosition: this.targetPosition, rotationSpeed: this.rotationSpeed});
         }
     },
@@ -595,15 +607,23 @@ AFRAME.registerComponent("walk", {
     },
 
     setTargetPosition(event) {
-        this.reachTarget = false
+        const canvas = this.scene.canvas.getBoundingClientRect();
         const mouse = new AFRAME.THREE.Vector2()
-        mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-        mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+        mouse.x = ((event.clientX - canvas.left) / canvas.width) * 2 - 1;
+        mouse.y = -((event.clientY - canvas.top) / canvas.height) * 2 + 1;
 
         const raycaster = new AFRAME.THREE.Raycaster();
-        raycaster.setFromCamera(mouse, this.camera);
-        const intersects = raycaster.intersectObjects(this.scene.object3D.children);
-        this.targetPosition = intersects[0].point
+        raycaster.setFromCamera(mouse, this.scene.camera);
+        // The first thing in that direction. The character itself does not matter.
+        const intersection = raycaster
+            .intersectObjects(this.scene.object3D.children)
+            .find(({object}) => !this.el.contains(object.el));
+        // There is no ground in the sky
+        if (!intersection || intersection.object.el?.localName === "a-sky") return false;
+
+        this.reachTarget = false
+        this.targetPosition = intersection.point
+        return true;
     },
 
     setRotationToTarget() {

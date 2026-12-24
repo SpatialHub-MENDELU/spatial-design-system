@@ -66,3 +66,8 @@ export function isValidValue(value, propertyName, validValuesArray) {
     }
     return true;
 }
+
+// Keys must not control the character when the user writes a text
+export function isTypingText(event) {
+    return event.target instanceof Element && !!event.target.closest("input, textarea, select, [contenteditable]");
+}
