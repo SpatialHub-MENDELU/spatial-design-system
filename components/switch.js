@@ -199,12 +199,26 @@ AFRAME.registerComponent('switch', {
         group.add(switchMesh);
         group.add(shadowMesh);
 
+        // The circle moves over the ends of the track. This invisible area covers both of its
+        // positions, so the whole switch can be clicked and layouts know its size.
+        const circleRadius = height / 2 - height * 0.09;
+        const circleX = width / (2 * insetCoef) - height / 2;
+        const trackScale = this.data.inset ? 1 : 0.5;
+        const touchMesh = new AFRAME.THREE.Mesh(
+            new AFRAME.THREE.PlaneGeometry(
+                Math.max(2 * (circleX + circleRadius), width * trackScale + 2 * moveShadowCoef),
+                Math.max(2 * circleRadius, height * trackScale) + 2 * moveShadowCoef
+            ),
+            new AFRAME.THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+        );
+        group.add(touchMesh);
+
         this.el.setObject3D('mesh', group);
 
         // Add a circle that will be moved right or left based on the boolean state
         const circle = document.createElement('a-circle');
-        circle.setAttribute('radius', `${height / 2 - height * 0.09}`);
-        circle.setAttribute('position', `${!this.data.value ? -width / (2*insetCoef + height) / 2 : width / (2*insetCoef) - height / 2} 0.005 0.01`);
+        circle.setAttribute('radius', circleRadius);
+        circle.setAttribute('position', `${this.data.value ? circleX : -circleX} 0.005 0.01`);
         circle.setAttribute('color', this.data.value ? this.data.primary : this.data.circlecolor);
         circle.setAttribute('scale', this.data.inset && !this.data.value ? '0.6 0.6 0.6' : '1 1 1');
 

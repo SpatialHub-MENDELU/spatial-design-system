@@ -1,9 +1,6 @@
 // Test page for issue #20: how does flexbox behave when its direct children are
 // SDS components and A-Frame's text, image, video and model primitives?
 //
-// The page documents the CURRENT behaviour. A failed check is a known problem
-// of flexbox (or of the component used in it), not of this page.
-//
 // Positions are measured from the rendered meshes, never from the values flexbox
 // itself computed, so a wrong size inside flexbox shows up as a wrong gap. Fully
 // transparent meshes count too: they are the touch area of a component.
@@ -113,6 +110,7 @@ const html = [
     panel("grow", gap, `<sds-button data-id="a" content="Button" flex-grow></sds-button>${box("b")}`),
     panel("rotated", gap, `${button("a")}${button("b")}`, `rotation="0 60 0"`),
     panel("scaled parent", gap, `${button("a")}${button("b")}`, `scale="0.5 0.5 0.5"`),
+    panel("transformed parent", gap, `<a-box data-id="a" width="0.5" height="0.5" depth="0.05"></a-box>${button("b")}`, `rotation="30 60 10" scale="2 1 1"`),
     panel("model then change", gap,
         `${box("a")}<a-gltf-model src="${MODEL}" scale="0.003 0.003 0.003"></a-gltf-model>${box("b")}`),
     panel("model fails to load", gap, `${box("a")}${box("b")}<a-gltf-model src="./missing.glb"></a-gltf-model>`),
@@ -273,6 +271,7 @@ async function runChecks() {
     }
     await wait(500);
     checkGap("rotated", "rotated flexbox, next layout");
+    checkGap("transformed parent", "flexbox in a parent rotated around more axes and scaled unevenly");
     checkGap("scaled parent", "flexbox with a scaled parent, next layout");
     checkItem("a-troika-text", "row", ", next layout");
 
@@ -308,6 +307,14 @@ async function runChecks() {
     const end = PANEL.w / 2 - bounds("model then change", "b").max.x;
     check("justify changed after a model has loaded", near(end, 0), `last item ${cm(end)} from the end`);
 
+    // A layout that causes another layout would never end
+    const dirty = [];
+    for (let i = 0; i < 10; i++) {
+        dirty.push(...[...scene.querySelectorAll("[flexbox]")].filter(el => el.components.flexbox.layoutDirty));
+        await wait(50);
+    }
+    check("the layout settles", dirty.length === 0, [...new Set(dirty.map(el => el.dataset.test))].join(", "));
+
     checkGap("model fails to load", "layout when one model fails to load");
 }
 
@@ -315,7 +322,7 @@ function showResults() {
     const failed = results.filter(r => !r.ok).length;
     const line = r => `<span class="${r.ok ? "ok" : "fail"}">${r.ok ? "✔" : "✘"}</span> ${r.label}`;
     document.getElementById("report").innerHTML =
-        `<b class="${failed ? "fail" : "ok"}">${failed ? `${failed} of ${results.length} checks show a problem (issue #20)` : `OK (${results.length} checks)`}</b>\n` +
+        `<b class="${failed ? "fail" : "ok"}">${failed ? `${failed} of ${results.length} checks failed` : `OK (${results.length} checks)`}</b>\n` +
         results.filter(r => !r.ok).map(line).join("\n") +
         `<details><summary>${results.length - failed} passed</summary>${results.filter(r => r.ok).map(line).join("\n")}</details>`;
     window.__result = { failed, results };

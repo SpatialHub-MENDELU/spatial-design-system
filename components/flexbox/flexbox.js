@@ -1,11 +1,11 @@
 import AFRAME from "aframe";
-import {
-    center3DModelGeometry,
-    computeBbox,
-    onSceneLoaded,
-} from "../../utils/utils.js";
+import { computeContentBox } from "../../utils/contentBox.js";
+import { onSceneLoaded } from "../../utils/utils.js";
 
 import {DIRECTION, ITEMS, JUSTIFY} from "./constants/constants.js";
+
+const { THREE } = AFRAME;
+const SIZE_TOLERANCE = 0.001; // metres
 
 AFRAME.registerComponent("flexbox", {
     schema: {
@@ -38,6 +38,10 @@ AFRAME.registerComponent("flexbox", {
         // Set by updateLayout(), consumed by tick(). See updateLayout().
         this.layoutDirty = false;
 
+        this.measuredBoxes = new Map(); // Items measured during the current layout
+        this.fittedSizes = new WeakMap(); // See setItemSize()
+        this.watchedTexts = new WeakSet();
+
         this.handleSceneLoaded = this.handleSceneLoaded.bind(this);
         this.handleChildrenChanges = this.handleChildrenChanges.bind(this);
         this.setupObservers = this.setupObservers.bind(this);
@@ -58,8 +62,9 @@ AFRAME.registerComponent("flexbox", {
         this.el.addEventListener('child-attached', this.handleChildrenChanges);
         this.el.addEventListener('child-detached', this.handleChildrenChanges);
 
-        // Listen for model loading
+        // Models and texts have their size only after they load
         this.el.addEventListener('model-loaded', this.updateLayout);
+        this.el.addEventListener('textfontset', this.updateLayout);
     },
 
     handleChildrenChanges(event) {
@@ -134,9 +139,8 @@ AFRAME.registerComponent("flexbox", {
         if (!this.layoutDirty) return;
         this.layoutDirty = false;
 
-        if (this.validateContainer()) {
-            this.initializeContainer();
-            this.handleModels();
+        if (this.initializeContainer()) {
+            this.setItemsLayout();
         }
     },
 
@@ -145,28 +149,20 @@ AFRAME.registerComponent("flexbox", {
         this.setupObservers();
     },
 
-    validateContainer() {
-        const bbox = computeBbox(this.el);
-        if (bbox.isEmpty() || this.el.children.length === 0) {
+    initializeContainer() {
+        this.items = Array.from(this.el.children).filter(item => item.isEntity);
+        const bbox = computeContentBox(this.el);
+        if (bbox.isEmpty() || !this.el.getObject3D("mesh") || this.items.length === 0) {
             console.warn("Warning flexbox: the container has invalid bounding box or has no children");
             return false;
         }
 
-        return true;
-    },
-
-    initializeContainer() {
-        const bbox = computeBbox(this.el);
-        const bboxSizeWithoutScale = bbox
-            .getSize(new AFRAME.THREE.Vector3())
-            .divide(this.el.object3D.scale);
-
+        const size = bbox.getSize(new THREE.Vector3());
         this.container = {
-            width: bboxSizeWithoutScale.x,
-            height: bboxSizeWithoutScale.y,
-            depth: bboxSizeWithoutScale.z
+            width: size.x,
+            height: size.y,
+            depth: size.z
         };
-        this.items = Array.from(this.el.children);
 
         switch(this.isDirectionRow()) {
             case true:
@@ -181,48 +177,12 @@ AFRAME.registerComponent("flexbox", {
                 this.MAIN_DIMENSION = "height";
                 this.CROSS_DIMENSION = "width";
         }
+        return true;
     },
 
-    handleModels() {
-        const gltfModels = this.el.querySelectorAll("[gltf-model]");
+    setItemsLayout() {
+        this.measuredBoxes.clear();
 
-        if (gltfModels.length === 0) {
-            this.setItemsLayout();
-            return;
-        }
-
-        this.setupModelLoadTracking(gltfModels.length);
-    },
-
-    setupModelLoadTracking(totalModels) {
-        let loadedModels = 0;
-
-        this.el.addEventListener("model-loaded", (e) => {
-            loadedModels++;
-            center3DModelGeometry(e.target);
-
-            if (loadedModels === totalModels) {
-                this.applyLayoutWithRotationFix();
-            }
-        });
-    },
-
-    applyLayoutWithRotationFix() {
-        // Extract the rotation fix logic into a separate function
-        const originalRotation = this.el.object3D.rotation.clone();
-        const parent = this.el.object3D.parent;
-
-        parent.remove(this.el.object3D);
-        this.el.object3D.rotation.set(0, 0, 0);
-        this.el.object3D.updateMatrixWorld(true);
-
-        this.setItemsLayout();
-
-        this.el.object3D.rotation.copy(originalRotation);
-        parent.add(this.el.object3D);
-    },
-
-    async setItemsLayout() {
         // Initialize/reset the lines array
         this.lines = [[]];
         this.colBasedLayout = false;
@@ -248,6 +208,7 @@ AFRAME.registerComponent("flexbox", {
         this.applyGrow()
         this.applyJustifyContent()
         this.applyAlignItems()
+        this.centerItemsContent();
 
         this.updateNestedFlexboxes();
     },
@@ -364,7 +325,7 @@ AFRAME.registerComponent("flexbox", {
                 const itemHeight = itemBbox.y;
                 const itemDepth = itemBbox.z;
 
-                item.setAttribute(this.MAIN_DIMENSION, physicalWidth);
+                this.setItemSize(item, physicalWidth);
 
                 const cs = this.calculatedSizes.get(item) || { x: physicalWidth, y: itemHeight, z: itemDepth };
                 cs.x = physicalWidth;
@@ -565,7 +526,7 @@ AFRAME.registerComponent("flexbox", {
                 // size is simply the leftover-space share.
                 const baseSize = this.getItemBboxSize(growItem)[this.MAIN_AXIS];
                 const newSize = baseSize + freeSpacePerItem;
-                growItem.setAttribute(this.MAIN_DIMENSION, newSize);
+                this.setItemSize(growItem, newSize);
 
                 // Keep calculatedSizes in sync so later passes (justify, align) see the
                 // post-grow size instead of the 0 basis.
@@ -639,20 +600,13 @@ AFRAME.registerComponent("flexbox", {
                     colItem.setAttribute(ORIGINAL_DIRECTION_ATTRIBUTE, originalDimensionSize);
                 }
 
-                colItem.setAttribute(this.MAIN_DIMENSION, newDimensionSize);
+                this.setItemSize(colItem, newDimensionSize);
 
                 // No position adjustment needed: setRowItemsLayoutWrap / setRowItemsLayout
                 // (and the col equivalents) already laid the line out using the calculated
                 // column sizes via getItemBboxSize → calculatedSizes. Shifting again here
                 // would double-apply the size delta and cause items to overlap.
             });
-        });
-    },
-
-    handleColumnBreakpoint() {
-        this.el.addEventListener('breakpoint-changed', () => {
-            this.initializeContainer();
-            this.setItemsLayout();
         });
     },
 
@@ -801,10 +755,7 @@ AFRAME.registerComponent("flexbox", {
                 const maxCrossSizeInNextLine = this.getMaxLineSizeInAxis(this.lines[i], this.CROSS_AXIS);
                 usedSpace += maxCrossSizeInNextLine;
 
-                // Add gap if not the last line
-                if (i < this.lines.length - 1) {
-                    usedSpace += this.data.gap[this.CROSS_AXIS];
-                }
+                usedSpace += this.data.gap[this.CROSS_AXIS];
             }
         }
 
@@ -825,15 +776,81 @@ AFRAME.registerComponent("flexbox", {
         }
 
         // Otherwise use the original method
-        const itemBbox = computeBbox(item);
+        const itemBbox = this.measureItem(item);
         if (itemBbox.isEmpty()) {
             // Return default size if bbox is empty
-            return new AFRAME.THREE.Vector3(0.1, 0.1, 0.1);
+            return new THREE.Vector3(0.1, 0.1, 0.1);
         }
 
-        return itemBbox
-            .getSize(new AFRAME.THREE.Vector3())
-            .divide(this.el.object3D.scale);
+        return itemBbox.getSize(new THREE.Vector3());
+    },
+
+    // Bounding box of the content of an item, relative to the position of the item and in the units
+    // of the container. The rotation of the item is ignored.
+    measureItem(item) {
+        if (!this.measuredBoxes.has(item)) {
+            const box = computeContentBox(item, (mesh) => this.watchText(mesh));
+            if (!box.isEmpty()) {
+                const { scale } = item.object3D;
+                const a = box.min.clone().multiply(scale);
+                const b = box.max.clone().multiply(scale);
+                box.setFromPoints([a, b]);
+            }
+            this.measuredBoxes.set(item, box);
+        }
+        return this.measuredBoxes.get(item);
+    },
+
+    // Troika texts are laid out in a worker and tell only their mesh when it is done
+    watchText(mesh) {
+        if (typeof mesh.sync !== "function" || this.watchedTexts.has(mesh)) return;
+        this.watchedTexts.add(mesh);
+        mesh.addEventListener("synccomplete", this.updateLayout);
+    },
+
+    // Sets the width (or height in a column) so that the item takes `size` of the container.
+    // The attribute itself can differ: the item can be scaled, or have a shadow outside its width.
+    setItemSize(item, size) {
+        const axis = this.MAIN_AXIS;
+        const dimension = this.MAIN_DIMENSION;
+        const measure = () => {
+            this.measuredBoxes.delete(item);
+            const box = this.measureItem(item);
+            return box.isEmpty() ? 0 : box.max[axis] - box.min[axis];
+        };
+
+        const fitted = this.fittedSizes.get(item);
+        if (!fitted || fitted.dimension !== dimension || Math.abs(fitted.size - size) > 1e-6) {
+            const previous = measure();
+            item.setAttribute(dimension, size);
+            this.fittedSizes.set(item, { dimension, size, previous, value: size, isChecked: false });
+            // Primitives apply an attribute only later, so the result is checked by the next layout
+            this.layoutDirty = true;
+        } else {
+            if (!fitted.isChecked) {
+                fitted.isChecked = true;
+                const current = measure();
+                const isResized = Math.abs(current - fitted.previous) > SIZE_TOLERANCE;
+                if (isResized && current > 0 && Math.abs(current - size) > SIZE_TOLERANCE) {
+                    fitted.value = size * size / current;
+                    this.layoutDirty = true;
+                }
+            }
+            // The same value does not cause another layout
+            item.setAttribute(dimension, fitted.value);
+        }
+        this.measuredBoxes.delete(item);
+    },
+
+    // The layout places the centre of the content, which is not always at the origin of the item
+    centerItemsContent() {
+        const center = new THREE.Vector3();
+        this.items.forEach(item => {
+            const box = this.measureItem(item);
+            if (box.isEmpty()) return;
+            box.getCenter(center).applyQuaternion(item.object3D.quaternion);
+            item.object3D.position.sub(center);
+        });
     },
 
     getMaxLineSizeInAxis(line, axis) {
@@ -880,7 +897,7 @@ AFRAME.registerComponent("flexbox", {
         }
 
         // Check if any relevant properties changed
-        const relevantProps = ['direction', 'justify', 'items', 'wrap'];
+        const relevantProps = ['direction', 'justify', 'items', 'wrap', 'customBreakpoints'];
         const hasRelevantChanges = relevantProps.some(prop => oldData[prop] !== undefined && oldData[prop] !== this.data[prop]);
 
         if (hasRelevantChanges ||
@@ -895,6 +912,7 @@ AFRAME.registerComponent("flexbox", {
         this.el.removeEventListener('child-attached', this.handleChildrenChanges);
         this.el.removeEventListener('child-detached', this.handleChildrenChanges);
         this.el.removeEventListener('model-loaded', this.updateLayout);
+        this.el.removeEventListener('textfontset', this.updateLayout);
 
         // Clean up timeout
         if (this.updateTimeout) {
@@ -904,6 +922,7 @@ AFRAME.registerComponent("flexbox", {
         // Clean up MutationObserver
         if (this.observer) {
             this.observer.disconnect();
+            this.childrenObserver.disconnect();
         }
     }
 });

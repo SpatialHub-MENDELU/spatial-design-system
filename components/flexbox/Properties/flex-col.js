@@ -1,4 +1,7 @@
 import AFRAME from "aframe";
+import { computeContentBox } from "../../../utils/contentBox.js";
+
+const { THREE } = AFRAME;
 
 // Named breakpoints in ascending order, with their default meter thresholds.
 // The container's `customBreakpoints` overrides these thresholds positionally.
@@ -45,18 +48,7 @@ AFRAME.registerComponent("flex-col", {
     updateBreakpoint() {
         if (!this.el.parentEl) return;
 
-        // Get the width of the parent ThreeJS object in meters
-        let containerWidth = 0;
-
-        if (this.el.parentEl.object3D) {
-            // If the object has a bounding box, use it
-            const bbox = new THREE.Box3().setFromObject(this.el.parentEl.object3D);
-            const size = new THREE.Vector3();
-            bbox.getSize(size);
-            containerWidth = size.x;
-        } else {
-            console.error('Flex-col: Parent element does not have a valid object3D');
-        }
+        const containerWidth = this.getContainerWidth();
 
         // Get all available breakpoints (both predefined and custom)
         const breakpoints = this.getAvailableBreakpoints();
@@ -68,6 +60,16 @@ AFRAME.registerComponent("flex-col", {
             breakpoint: this.currentBreakpoint,
             containerWidth: containerWidth
         });
+    },
+
+    // Width of the parent in metres, regardless of its rotation
+    getContainerWidth() {
+        const parent = this.el.parentEl;
+        if (!parent || !parent.object3D) return 0;
+
+        const box = computeContentBox(parent);
+        if (box.isEmpty()) return 0;
+        return (box.max.x - box.min.x) * parent.object3D.getWorldScale(new THREE.Vector3()).x;
     },
 
     // Resolve the meter threshold of each named breakpoint, applying the parent
@@ -121,13 +123,7 @@ AFRAME.registerComponent("flex-col", {
 
     getCurrentColumn() {
         // Always recalculate the best breakpoint when this method is called
-        let containerWidth = 0;
-        if (this.el.parentEl && this.el.parentEl.object3D) {
-            const bbox = new THREE.Box3().setFromObject(this.el.parentEl.object3D);
-            const size = new THREE.Vector3();
-            bbox.getSize(size);
-            containerWidth = size.x;
-        }
+        const containerWidth = this.getContainerWidth();
 
         // Get only the breakpoints that are actually defined (not 0 or undefined)
         const breakpoints = this.getAvailableBreakpoints();
