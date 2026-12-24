@@ -1,5 +1,8 @@
 import AFRAME from "aframe";
 
+const { THREE } = AFRAME;
+const UP = new THREE.Vector3(0, 1, 0);
+
 AFRAME.registerComponent("controller-movement", {
   schema: {
     speed: { type: "number", default: 2 },
@@ -7,19 +10,24 @@ AFRAME.registerComponent("controller-movement", {
     mainHand: { type: "string", default: "left", oneOf: ["left", "right"] },
     mode: { type: "string", default: "controller", oneOf: ["head", "controller"] },
     smoothing: { type: "number", default: 0.1, min: 0, max: 1 },
-    deadzone: { type: "number", default: 0.2, min: 0, max: 1 }
+    deadzone: { type: "number", default: 0.2, min: 0, max: 1 },
+    // Up and down by the thumbstick of the other hand, which also rotates
+    fly: { type: "boolean", default: false },
+    // Metres per second, 0 uses `speed`
+    flySpeed: { type: "number", default: 0, min: 0 }
   },
 
   init() {
     this.cameraRigEl = null;
     this.cameraEl = null;
-    this.movementVector = new THREE.Vector3();
+    // Thumbsticks, without the dead zone. In the tick they are turned to velocities, because the
+    // direction can change also while a thumbstick is held.
+    this.mainAxis = new THREE.Vector2();
+    this.offAxis = new THREE.Vector2();
     this.currentVelocity = new THREE.Vector3();
     this.targetVelocity = new THREE.Vector3();
-    this.worldDirection = new THREE.Vector3();
-    this.controllerDirection = new THREE.Vector3();
-    this.isMoving = false;
-    this.rotationAngle = 0;
+    this.forward = new THREE.Vector3();
+    this.right = new THREE.Vector3();
     this.currentRotationVelocity = 0;
     this.targetRotationVelocity = 0;
 
@@ -34,6 +42,7 @@ AFRAME.registerComponent("controller-movement", {
     this.onMainAxisMove = this.onMainAxisMove.bind(this);
     this.onOffAxisMove = this.onOffAxisMove.bind(this);
     this.onControllersReady = this.onControllersReady.bind(this);
+    this.onDisconnected = this.onDisconnected.bind(this);
 
     this.el.addEventListener('controllers-ready', this.onControllersReady);
 
@@ -54,6 +63,7 @@ AFRAME.registerComponent("controller-movement", {
   },
   
   onControllersReady(evt) {
+    this.removeControllerListeners();
     this.mainController = evt.detail.mainController;
     this.offController = evt.detail.offController;
     this.controllersReady = true;
@@ -64,103 +74,79 @@ AFRAME.registerComponent("controller-movement", {
   setupControllerListeners() {
     if (this.mainController) {
       this.mainController.addEventListener('axismove', this.onMainAxisMove);
+      this.mainController.addEventListener('controllerdisconnected', this.onDisconnected);
     } else {
       console.warn(`Main controller (${this.data.mainHand}) not available for movement.`);
     }
 
     if (this.offController) {
       this.offController.addEventListener('axismove', this.onOffAxisMove);
+      this.offController.addEventListener('controllerdisconnected', this.onDisconnected);
     } else {
       console.warn(`Off controller (${this.offHand}) not available for rotation.`);
     }
   },
 
+  removeControllerListeners() {
+    this.mainController?.removeEventListener('axismove', this.onMainAxisMove);
+    this.mainController?.removeEventListener('controllerdisconnected', this.onDisconnected);
+    this.offController?.removeEventListener('axismove', this.onOffAxisMove);
+    this.offController?.removeEventListener('controllerdisconnected', this.onDisconnected);
+  },
+
   onMainAxisMove(evt) {
-    if (!this.cameraRigEl) return;
-
-    const axisX = evt.detail.axis[2] || evt.detail.axis[0] || 0;
-    const axisY = evt.detail.axis[3] || evt.detail.axis[1] || 0;
-
-    const xMagnitude = Math.abs(axisX) < this.data.deadzone ? 0 : axisX;
-    const yMagnitude = Math.abs(axisY) < this.data.deadzone ? 0 : axisY;
-
-    if (xMagnitude === 0 && yMagnitude === 0) {
-      this.isMoving = false;
-      this.targetVelocity.set(0, 0, 0);
-      return;
-    }
-
-    this.isMoving = true;
-
-    const speed = this.data.speed;
-    const moveX = -xMagnitude * speed;
-    const moveZ = -yMagnitude * speed;
-
-    if (this.data.mode === "head") {
-      if (this.cameraEl && this.cameraEl.object3D) {
-        const cameraObj = this.cameraEl.object3D;
-        const cameraWorldPos = new THREE.Vector3();
-        const cameraWorldDir = new THREE.Vector3();
-        
-        cameraObj.getWorldPosition(cameraWorldPos);
-        cameraObj.getWorldDirection(cameraWorldDir);
-        cameraWorldDir.multiplyScalar(-1); 
-
-        cameraWorldDir.y = 0;
-        cameraWorldDir.normalize();
-
-        const rightVector = new THREE.Vector3().crossVectors(
-          new THREE.Vector3(0, 1, 0),
-          cameraWorldDir
-        ).normalize();
-        
-        const forwardMovement = cameraWorldDir.clone().multiplyScalar(moveZ);
-        const rightMovement = rightVector.clone().multiplyScalar(moveX);
-        
-        this.targetVelocity.copy(forwardMovement).add(rightMovement);
-      }
-    } 
-    else if (this.data.mode === "controller") {
-      if (this.mainController && this.mainController.object3D) {
-        this.mainController.object3D.getWorldDirection(this.controllerDirection);
-        this.controllerDirection.multiplyScalar(-1); 
-        
-        this.controllerDirection.y = 0;
-        this.controllerDirection.normalize();
-        
-        const rightVector = new THREE.Vector3().crossVectors(
-          new THREE.Vector3(0, 1, 0),
-          this.controllerDirection
-        ).normalize();
-        
-        const forwardMovement = this.controllerDirection.clone().multiplyScalar(moveZ);
-        const rightMovement = rightVector.clone().multiplyScalar(moveX);
-        
-        this.targetVelocity.copy(forwardMovement).add(rightMovement);
-      }
-    }
+    this.readAxis(evt, this.mainAxis);
   },
 
   onOffAxisMove(evt) {
-    if (!this.cameraRigEl) return;
+    this.readAxis(evt, this.offAxis);
+  },
 
-    const axisX = evt.detail.axis[2] || evt.detail.axis[0] || 0;
-    const axisY = evt.detail.axis[3] || evt.detail.axis[1] || 0;
+  // A thumbstick that is held when its controller disconnects would move the user forever
+  onDisconnected(evt) {
+    (evt.target === this.mainController ? this.mainAxis : this.offAxis).set(0, 0);
+  },
 
-    const xMagnitude = Math.abs(axisX) < this.data.deadzone ? 0 : axisX;
+  readAxis(evt, target) {
+    const { axis } = evt.detail;
+    target.set(axis[2] || axis[0] || 0, axis[3] || axis[1] || 0);
+  },
 
-    if (xMagnitude === 0) {
-      this.targetRotationVelocity = 0;
-      return;
+  applyDeadzone(value) {
+    return Math.abs(value) < this.data.deadzone ? 0 : value;
+  },
+
+  updateTargets() {
+    const { speed, flySpeed, rotationSpeed, mode, fly } = this.data;
+    this.targetVelocity.set(0, 0, 0);
+
+    const x = this.applyDeadzone(this.mainAxis.x);
+    const y = this.applyDeadzone(this.mainAxis.y);
+    const directionEl = mode === "head" ? this.cameraEl : this.mainController;
+    if ((x || y) && directionEl?.object3D) {
+      // Objects look along -z, a thumbstick pushed forward is -1. Walking stays horizontal.
+      directionEl.object3D.getWorldDirection(this.forward).negate().setY(0).normalize();
+      this.right.crossVectors(this.forward, UP);
+      this.targetVelocity.addScaledVector(this.forward, -y * speed).addScaledVector(this.right, x * speed);
     }
 
-    this.targetRotationVelocity = -xMagnitude * this.data.rotationSpeed;
+    let rotation = this.applyDeadzone(this.offAxis.x);
+    if (fly) {
+      // One thumbstick does two things, so only its stronger direction counts
+      const isVertical = Math.abs(this.offAxis.y) > Math.abs(this.offAxis.x);
+      if (isVertical) {
+        rotation = 0;
+        this.targetVelocity.y = -this.applyDeadzone(this.offAxis.y) * (flySpeed || speed);
+      }
+    }
+    this.targetRotationVelocity = -rotation * rotationSpeed;
   },
 
   tick(time, delta) {
     if (!this.cameraRigEl) return;
     
-    if (!this.controllersReady) {
+    // Controllers are created again when their options change
+    if (!this.controllersReady || !this.mainController.isConnected || !this.offController.isConnected) {
       const mainSelector = `#${this.data.mainHand}Hand`;
       const offSelector = `#${this.offHand}Hand`;
       
@@ -176,11 +162,13 @@ AFRAME.registerComponent("controller-movement", {
       
     }
     
+    this.updateTargets();
+    const isMoving = this.targetVelocity.lengthSq() > 0;
     const dt = delta / 1000;
     
     const smoothing = Math.max(0.001, Math.min(1, this.data.smoothing));
     
-    const dampingFactor = this.isMoving 
+    const dampingFactor = isMoving
     ? smoothing 
     : Math.min(1, 1 - Math.pow(1 - smoothing, 0.5));
     
@@ -200,14 +188,7 @@ AFRAME.registerComponent("controller-movement", {
   },
 
   remove() {
-    if (this.mainController) {
-      this.mainController.removeEventListener('axismove', this.onMainAxisMove);
-    }
-
-    if (this.offController) {
-      this.offController.removeEventListener('axismove', this.onOffAxisMove);
-    }
-
+    this.removeControllerListeners();
     this.el.removeEventListener('controllers-ready', this.onControllersReady);
 
     if (this.el.sceneEl) {
