@@ -1,6 +1,6 @@
 {
   "name": "spatial-design-system",
-  "version": "1.12.1",
+  "version": "2.0.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/SpatialHub-MENDELU/spatial-design-system.git"
@@ -21,6 +21,7 @@
   "web-types": "./ide/web-types.json",
   "scripts": {
     "dev": "vite",
+    "ammo": "node scripts/ammo/generate.mjs",
     "build": "vite build && node scripts/ide/generate.mjs",
     "ide:docs": "node scripts/ide/import-docs.mjs"
   },
@@ -30,9 +31,16 @@
     "aframe-troika-text": "^0.14.0"
   },
   "peerDependencies": {
+    "@c-frame/aframe-physics-system": "^4.2.4",
     "aframe": "1.5.0 - 1.7.x"
   },
+  "peerDependenciesMeta": {
+    "@c-frame/aframe-physics-system": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@c-frame/aframe-physics-system": "^4.2.4",
     "aframe": "~1.7.1",
     "vite": "^8.0.5"
   },

@@ -1,4 +1,5 @@
 import './style.css'
+import '../../components/game/setup.js'
 import '../../components/game/walk.js'
 import '../../components/game/jump.js'
 import '../../components/game/gameview.js'

@@ -3,6 +3,7 @@
 //
 // The page presses the keys and reports OK/FAIL in the overlay. Then you can play:
 // W, A, S, D to walk, space to jump.
+import "../../components/game/setup.js"
 import "../../components/game/walk.js";
 import "../../components/game/jump.js";
 

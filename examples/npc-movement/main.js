@@ -4,6 +4,7 @@
 // https://github.com/SpatialHub-MENDELU/spatial-design-system/issues/112
 //
 // The page watches the NPCs for a while and then reports OK/FAIL in the overlay.
+import "../../components/game/setup.js"
 import "../../components/game/npcWalk.js";
 
 const app = document.getElementById("app");
