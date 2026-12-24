@@ -19,6 +19,7 @@ an update too.
 ```bash
 npm install
 npm run dev     # Vite dev server with the examples at http://localhost:5173
+                # /test-room/ has everything about interaction and movement in one room, for testing by hand
 npm run build   # UMD bundle from lib/main.js into umd/ (git-ignored)
 ```
 
