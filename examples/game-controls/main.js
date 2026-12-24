@@ -136,7 +136,7 @@ async function runChecks() {
     get("camera").setAttribute("game-view", "type: fixed; position: 1 8 10; rotation: -35 0 0");
     await wait(100);
     const { position: place, rotation } = get("camera").object3D;
-    check("fixed: the camera is in the given position and rotation", place.toArray().join() === "1,8,10" && Math.abs(rotation.x + 35 * Math.PI / 180) < 0.001);
+    check(`fixed: the camera is in the given position and rotation (${place.toArray()}, ${rotation.x})`, place.toArray().join() === "1,8,10" && Math.abs(rotation.x + 35 * Math.PI / 180) < 0.001);
 
     // 6. Removing
     get("camera").setAttribute("game-view", "type: thirdPersonFixed; target: #walk; zoom: true");

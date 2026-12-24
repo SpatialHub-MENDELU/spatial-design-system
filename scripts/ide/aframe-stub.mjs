@@ -3,7 +3,13 @@
 export const registered = { components: {}, primitives: {} };
 
 // Anything from three.js and A-Frame used when the files are loaded
-const anything = new Proxy(class {}, { get: (target, key) => key === "prototype" ? target.prototype : anything });
+const anything = new Proxy(class {}, {
+    get(target, key) {
+        if (key === "prototype") return target.prototype;
+        return key === Symbol.toPrimitive ? () => 0 : anything;
+    },
+    apply: () => anything,
+});
 
 export default {
     THREE: anything,
